@@ -109,7 +109,7 @@
         ->all();
 @endphp
 
-<div class="relative overflow-x-clip" x-data
+<div class="bh-mobile-nav-spacer relative overflow-x-clip" x-data="{ mobileSearchOpen: false }"
     @mousemove.window="
         const target = $event.target.closest('.hcn-ultra-card');
         if (target) {
@@ -519,7 +519,25 @@
             }
 
             #hero_id{
-                min-height: 800px !important;
+                max-height:1100px !important;
+                min-height: 900px !important;
+            }
+        }
+
+
+          @media (max-width: 640px) {
+            .hcn-exp-card {
+                grid-template-columns: 220px minmax(0, 1fr);
+            }
+
+            .hcn-exp-media {
+                height: 100%;
+                min-height: 15.5rem;
+            }
+
+            #hero_id{
+                max-height:600px !important;
+                min-height: 400px !important;
             }
         }
 
@@ -536,6 +554,148 @@
             padding-top: 1.5rem !important;
             padding-bottom: 5.25rem !important;
         }
+
+        /* Mobile-Only Fixed Bottom Navigation Bar (App-Style) */
+        .bh-mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 65;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 -6px 24px rgba(10, 18, 36, 0.09);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (min-width: 768px) {
+            .bh-mobile-bottom-nav,
+            .bh-mobile-search-sheet {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .bh-mobile-nav-spacer {
+                padding-bottom: 4.5rem;
+            }
+        }
+
+        .bh-mobile-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: end;
+            height: 62px;
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 0 4px 6px;
+        }
+
+        .bh-mobile-nav-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 3px;
+            height: 100%;
+            padding-top: 8px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none;
+            background: transparent;
+            border: none;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .bh-mobile-nav-item.is-active {
+            color: #d97706;
+            font-weight: 700;
+        }
+
+        .bh-mobile-nav-item.is-active::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 30px;
+            height: 3px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #ff9900, #d97706);
+        }
+
+        .bh-mobile-nav-center {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            height: 100%;
+            text-decoration: none;
+            color: #d97706;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1;
+        }
+
+        .bh-mobile-nav-orb {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 54px;
+            height: 54px;
+            margin-top: -26px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #ff9900 0%, #f59e0b 100%);
+            border: 4px solid #ffffff;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14);
+            padding: 6px;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .bh-mobile-nav-center:active .bh-mobile-nav-orb {
+            transform: scale(0.94);
+        }
+
+        .bh-mobile-nav-orb-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background: #ffffff;
+            padding: 5px;
+        }
+
+        /* Mobile-Only Auto-Slidable KPI Row */
+        @media (max-width: 639px) {
+            .bh-kpi-track {
+                display: flex !important;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                scroll-behavior: smooth;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+                padding-bottom: 4px;
+            }
+
+            .bh-kpi-track::-webkit-scrollbar {
+                display: none;
+            }
+
+            .bh-kpi-card {
+                flex: 0 0 80%;
+                scroll-snap-align: start;
+            }
+        }
     </style>
 
     {{-- ===================================================================== --}}
@@ -550,7 +710,7 @@
             { url: '/images/kolkata/biswa-bangla-ecopark.png', title: 'Biswa Bangla & Eco Park', tag: 'New Town · Salt Lake' }
         ]
        }"
-        class="aurora-hero-mesh relative flex min-h-0 items-center justify-center overflow-hidden py-16 text-alabaster md:min-h-screen md:py-28 lg:py-32" style="" id="hero_id">
+        class="aurora-hero-mesh relative flex min-h-0 items-center justify-center overflow-hidden py-16 text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id">
 
 
 
@@ -570,7 +730,7 @@
             <div class="aurora-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-brass/25 blur-3xl"></div>
         </div>
 
-        <div class="relative mx-auto flex w-full max-w-7xl items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div class="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
             <div class="grid w-full items-center justify-items-center gap-8 text-center lg:grid-cols-12 lg:gap-12">
                <div class="w-full space-y-6 lg:col-span-7">
                     {{-- BookingHai Signature Eyebrow Pill --}}
@@ -750,8 +910,9 @@
             {{-- =============================================================== --}}
 
             
-            <form wire:submit="searchAvailability"
-                class="glass-card-dark hcn-conic-frame relative z-40 mt-10 hidden gap-3 rounded-3xl p-4 shadow-2xl md:grid sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
+            <div class="hidden w-full md:block">
+                <form wire:submit="searchAvailability"
+                    class="glass-card-dark hcn-conic-frame relative z-40 mt-10 grid w-full gap-3 rounded-3xl p-4 shadow-2xl sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
 
                 <div class="relative lg:col-span-2" x-data="{
                     open: false,
@@ -890,11 +1051,12 @@
                         Check Live Rooms &rarr;
                     </button>
                 </div>
-            </form>
+                </form>
+            </div>
 
             {{-- Related Search Matches Drawer --}}
             @if (trim($searchKeyword) !== '' || $searchProperty !== '')
-                <div class="relative z-20 mt-4 rounded-2xl border border-white/20 p-4 shadow-xl"
+                <div class="relative z-20 mt-4 hidden w-full rounded-2xl border border-white/20 p-4 shadow-xl md:block"
                     style="background-color: #091122;">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2 text-xs text-white">
@@ -986,13 +1148,36 @@
     {{-- 4 Dynamic Count-Up Glass KPI Cards --}}
 
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="relative z-10 mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div x-data="{
+                paused: false,
+                timer: null,
+                init() {
+                    this.timer = setInterval(() => {
+                        if (this.paused || window.innerWidth >= 640) return;
+                        const el = this.$refs.kpiTrack;
+                        if (!el) return;
+                        const step = (el.firstElementChild?.offsetWidth || 260) + 16;
+                        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
+                            el.scrollTo({ left: 0, behavior: 'smooth' });
+                        } else {
+                            el.scrollBy({ left: step, behavior: 'smooth' });
+                        }
+                    }, 3000);
+                },
+                destroy() {
+                    if (this.timer) clearInterval(this.timer);
+                }
+            }"
+            x-ref="kpiTrack"
+            @touchstart.passive="paused = true"
+            @touchend.passive="setTimeout(() => paused = false, 4000)"
+            class="bh-kpi-track relative z-10 mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($cmsStats as $stIdx => $st)
                 @php
                     $palette = $accentMap[$st['accent'] ?? 'emerald'] ?? $accentMap['emerald'];
                     $statImg = $st['image'] ?? $sectionVisuals['stats'][$stIdx % count($sectionVisuals['stats'])];
                 @endphp
-                <div class="glass-card-dark hcn-ultra-card group relative overflow-hidden rounded-2xl p-4">
+                <div class="bh-kpi-card glass-card-dark hcn-ultra-card group relative overflow-hidden rounded-2xl p-4">
                     <img src="{{ $statImg }}" alt=""
                         onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
                         class="hcn-img-zoom pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -2436,4 +2621,119 @@
             </div>
         </div>
     </section>
+
+    {{-- ===================================================================== --}}
+    {{-- MOBILE-ONLY SEARCH BOTTOM SHEET (OPENED FROM BOTTOM BAR SEARCH)       --}}
+    {{-- ===================================================================== --}}
+    <div x-show="mobileSearchOpen" x-transition.opacity x-cloak style="display: none;"
+        class="bh-mobile-search-sheet fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-3 backdrop-blur-xs"
+        @click.self="mobileSearchOpen = false">
+        <div class="w-full max-w-md rounded-3xl border border-white/20 bg-[#091122] p-5 text-alabaster shadow-2xl"
+            @click.stop>
+            <div class="mb-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="bh-mini-icon-disc">
+                        <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                    </span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brass-light">Search Live Rooms</span>
+                </div>
+                <button type="button" @click="mobileSearchOpen = false"
+                    class="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-xs text-white">
+                    ✕
+                </button>
+            </div>
+
+            <form wire:submit="searchAvailability" class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Property / Area</label>
+                    <input type="text" wire:model.live.debounce.250ms="searchKeyword"
+                        placeholder="All Kolkata Properties (or search...)"
+                        class="hcn-dark-field mt-1 w-full px-3.5 py-2.5">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Stay Type</label>
+                    <select wire:model.live="stayMode" class="hcn-dark-field hcn-clean-select mt-1 w-full px-3 py-2.5">
+                        <option value="all">Suites &amp; Pods</option>
+                        <option value="room">Private Suites</option>
+                        <option value="bed">Hostel Capsule Pods</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-In</label>
+                        <input type="date" wire:model="checkIn" class="hcn-dark-field mt-1 w-full px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-Out</label>
+                        <input type="date" wire:model="checkOut" class="hcn-dark-field mt-1 w-full px-3 py-2">
+                    </div>
+                </div>
+
+                <button type="submit" @click="mobileSearchOpen = false"
+                    class="btn-aurora bh-btn-shine mt-2 w-full rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg">
+                    Check Live Rooms &rarr;
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {{-- ===================================================================== --}}
+    {{-- MOBILE-ONLY FIXED BOTTOM NAVIGATION BAR (HOME, SEARCH, LOGO, PROPERTY, CONTACT) --}}
+    {{-- ===================================================================== --}}
+    <nav class="bh-mobile-bottom-nav" aria-label="Mobile Quick Navigation">
+        <div class="bh-mobile-nav-grid">
+            {{-- 1. HOME --}}
+            <a href="{{ route('home') }}" wire:navigate class="bh-mobile-nav-item is-active">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5" />
+                    <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+                </svg>
+                <span>Home</span>
+            </a>
+
+            {{-- 2. SEARCH --}}
+            <button type="button" @click="mobileSearchOpen = true" class="bh-mobile-nav-item">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <span>Search</span>
+            </button>
+
+            {{-- 3. CENTER LOGO --}}
+            <a href="{{ route('book') }}" wire:navigate class="bh-mobile-nav-center" aria-label="BookingHai Direct Book">
+                <span class="bh-mobile-nav-orb">
+                    <span class="bh-mobile-nav-orb-inner">
+                        <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                    </span>
+                </span>
+                <span>BOOK NOW</span>
+            </a>
+
+            {{-- 4. PROPERTY --}}
+            <a href="{{ route('properties.index') }}" wire:navigate class="bh-mobile-nav-item">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 21V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14" />
+                    <path d="M15 11h3a2 2 0 0 1 2 2v8" />
+                    <path d="M2 21h20" />
+                    <path d="M8 9h2M8 13h2M8 17h2" />
+                </svg>
+                <span>Property</span>
+            </a>
+
+            {{-- 5. CONTACT --}}
+            <a href="{{ route('contact') }}" wire:navigate class="bh-mobile-nav-item">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Contact</span>
+            </a>
+        </div>
+    </nav>
 </div>
