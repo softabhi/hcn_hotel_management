@@ -88,7 +88,7 @@ final class Utils
         }
 
         foreach ($data as $k => $v) {
-            if (!in_array(self::asciiToLower((string) $k), $keys)) {
+            if (!in_array(self::asciiToLower((string) $k), $keys, true)) {
                 $result[$k] = $v;
             }
         }
@@ -317,6 +317,11 @@ final class Utils
             if ($host !== '') {
                 Uri::assertValidHost($host);
 
+                // A Uri has already raised the deprecation for its own host.
+                if (!$uri instanceof Uri) {
+                    Uri::deprecateNonAsciiHost($host);
+                }
+
                 if (isset($changes['set_headers']) && is_array($changes['set_headers'])) {
                     foreach (array_keys($changes['set_headers']) as $header) {
                         if (self::asciiToLower((string) $header) === 'host') {
@@ -365,6 +370,11 @@ final class Utils
         if (!$hasHost && $uri->getHost() !== '') {
             $host = $uri->getHost();
             Uri::assertValidHost($host);
+
+            // A Uri has already raised the deprecation for its own host.
+            if (!$uri instanceof Uri) {
+                Uri::deprecateNonAsciiHost($host);
+            }
 
             if (($port = $uri->getPort()) !== null) {
                 $host .= ':'.$port;
@@ -560,8 +570,10 @@ final class Utils
      * components, so credentials that URI normalization would rewrite, such
      * as raw control bytes or unencoded reserved characters, are still found
      * in text that embeds the URI exactly as given, for example transport
-     * error messages. A URI without "://" is treated as authority-form: a
-     * host and port with optional userinfo.
+     * error messages. A URI that does not start with a scheme and "://" is
+     * treated as authority-form, a host and port with optional userinfo, after
+     * any leading "//". One that starts with "?", "#", or a single "/" has no
+     * userinfo.
      *
      * A URI that does not parse has no trustworthy authority boundary, so
      * everything between any scheme and its last "@" is redacted as a safe-side

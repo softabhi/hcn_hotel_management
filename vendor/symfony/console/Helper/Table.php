@@ -14,7 +14,6 @@ namespace Symfony\Component\Console\Helper;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Formatter\OutputFormatter;
-use Symfony\Component\Console\Formatter\OutputFormatterInterface;
 use Symfony\Component\Console\Formatter\WrappableOutputFormatterInterface;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\ConsoleSectionOutput;
@@ -595,9 +594,9 @@ class Table
             $titleLength = Helper::width(Helper::removeDecoration($formatter = $this->output->getFormatter(), $formattedTitle = \sprintf($titleFormat, $title)));
             $markupLength = Helper::width($markup);
             if ($titleLength > $limit = $markupLength - 4) {
-                $titleLength = $limit;
                 $formatLength = Helper::width(Helper::removeDecoration($formatter, \sprintf($titleFormat, '')));
-                $formattedTitle = \sprintf($titleFormat, Helper::substr($title, 0, $limit - $formatLength - 3).'...');
+                $formattedTitle = \sprintf($titleFormat, Helper::substrToWidth($title, $limit - $formatLength - 3).'...');
+                $titleLength = Helper::width(Helper::removeDecoration($formatter, $formattedTitle));
             }
 
             $titleStart = intdiv($markupLength - $titleLength, 2);
@@ -918,13 +917,9 @@ class Table
         $openTags = [[]];
         foreach ($lines as $i => $line) {
             $tags = $openTags[$i];
-            preg_match_all('#<(?:[a-z](?:[^\\\\<>]*+|\\\\.)*|/(?:[a-z][^<>]*+)?)>#i', $line, $matches, \PREG_OFFSET_CAPTURE);
+            preg_match_all('#(?<!\\\\)<(?:[a-z](?:[^\\\\<>]++|\\\\.)*+|/(?:[a-z][^<>]*+)?)>#i', $line, $matches);
 
-            foreach ($matches[0] as [$tag, $offset]) {
-                if ($offset && '\\' === $line[$offset - 1]) {
-                    continue;
-                }
-
+            foreach ($matches[0] as $tag) {
                 if ('</>' !== $tag) {
                     // the formatter pushes the style of a style tag, and prints any other tag as is
                     $name = ltrim(substr($tag, 1), '/');
@@ -1024,45 +1019,32 @@ class Table
      */
     private function calculateColumnsWidth(iterable $groups): void
     {
-        $formatter = $this->output->getFormatter();
+        for ($column = 0; $column < $this->numberOfColumns; ++$column) {
+            $lengths = [];
+            foreach ($groups as $group) {
+                foreach ($group as $row) {
+                    if ($row instanceof TableSeparator) {
+                        continue;
+                    }
 
-        // Initialize max widths for all columns
-        $maxColumnWidths = array_fill(0, $this->numberOfColumns, 0);
-
-        // Single pass through all rows to calculate all column widths at once
-        foreach ($groups as $group) {
-            foreach ($group as $row) {
-                if ($row instanceof TableSeparator) {
-                    continue;
-                }
-
-                // Process TableCell colspan splitting once per row
-                foreach ($row as $i => $cell) {
-                    if ($cell instanceof TableCell && $cell->getColspan() > 1) {
-                        $textContent = Helper::removeDecoration($formatter, $cell);
-                        $textLength = Helper::width($textContent);
-                        if ($textLength > 0) {
-                            $contentColumns = mb_str_split($textContent, (int) ceil($textLength / $cell->getColspan()));
-                            foreach ($contentColumns as $position => $content) {
-                                $row[$i + $position] = OutputFormatter::escape($content);
+                    foreach ($row as $i => $cell) {
+                        if ($cell instanceof TableCell) {
+                            $textContent = Helper::removeDecoration($this->output->getFormatter(), $cell);
+                            $textLength = Helper::width($textContent);
+                            if ($textLength > 0) {
+                                $contentColumns = mb_str_split($textContent, ceil($textLength / $cell->getColspan()));
+                                foreach ($contentColumns as $position => $content) {
+                                    $row[$i + $position] = OutputFormatter::escape($content);
+                                }
                             }
                         }
                     }
-                }
 
-                // Calculate width for each column in this row
-                for ($column = 0; $column < $this->numberOfColumns; ++$column) {
-                    $cellWidth = $this->getCellWidth($row, $column, $formatter);
-                    if ($cellWidth > $maxColumnWidths[$column]) {
-                        $maxColumnWidths[$column] = $cellWidth;
-                    }
+                    $lengths[] = $this->getCellWidth($row, $column);
                 }
             }
-        }
 
-        $cellContentFormatWidth = Helper::width($this->style->getCellRowContentFormat()) - 2;
-        for ($column = 0; $column < $this->numberOfColumns; ++$column) {
-            $this->effectiveColumnWidths[$column] = $maxColumnWidths[$column] + $cellContentFormatWidth;
+            $this->effectiveColumnWidths[$column] = max($lengths) + Helper::width($this->getColumnStyle($column)->getCellRowContentFormat()) - 2;
         }
     }
 
@@ -1071,13 +1053,13 @@ class Table
         return Helper::width(\sprintf($this->style->getBorderFormat(), $this->style->getBorderChars()[3]));
     }
 
-    private function getCellWidth(array $row, int $column, OutputFormatterInterface $formatter): int
+    private function getCellWidth(array $row, int $column): int
     {
         $cellWidth = 0;
 
         if (isset($row[$column])) {
             $cell = $row[$column];
-            $cellWidth = Helper::width(Helper::removeDecoration($formatter, $cell));
+            $cellWidth = Helper::width(Helper::removeDecoration($this->output->getFormatter(), $cell));
         }
 
         $columnWidth = $this->columnWidths[$column] ?? 0;

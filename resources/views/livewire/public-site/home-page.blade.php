@@ -517,6 +517,10 @@
                 height: 100%;
                 min-height: 15.5rem;
             }
+
+            #hero_id{
+                min-height: 800px !important;
+            }
         }
 
         .hcn-section-spacing {
@@ -545,15 +549,19 @@
             { url: '/images/kolkata/princep-ghat.png', title: 'Princep Ghat · Riverfront', tag: 'Blue-Hour Promenade' },
             { url: '/images/kolkata/biswa-bangla-ecopark.png', title: 'Biswa Bangla & Eco Park', tag: 'New Town · Salt Lake' }
         ]
-    }"
-        class="aurora-hero-mesh relative overflow-visible pt-20 pb-8 text-alabaster sm:pt-28 sm:pb-12 lg:pt-36 lg:pb-16">
+       }"
+        class="aurora-hero-mesh relative flex min-h-0 items-center justify-center overflow-hidden py-16 text-alabaster md:min-h-screen md:py-28 lg:py-32" style="" id="hero_id">
+
+
 
         {{-- Ambient Background Layer --}}
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
-            <div class="absolute inset-0 opacity-[0.22] mix-blend-luminosity">
+            <div class="absolute inset-0 opacity-65 mix-blend-normal md:opacity-[0.22] md:mix-blend-luminosity">
                 <img :src="heroSlides[activeHeroThumb].url" alt=""
                     class="hcn-kenburns h-full w-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-b from-midnight via-midnight/80 to-midnight"></div>
+                <div
+                    class="absolute inset-0 bg-gradient-to-t from-midnight/95 via-midnight/45 to-midnight/30 md:from-midnight md:via-midnight/80 md:to-midnight">
+                </div>
             </div>
             <div class="aurora-orb absolute -top-24 -left-24 h-80 w-80 rounded-full bg-aurora-emerald/35 blur-3xl">
             </div>
@@ -562,33 +570,47 @@
             <div class="aurora-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-brass/25 blur-3xl"></div>
         </div>
 
-        <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-                <div class="space-y-4 sm:space-y-6 lg:col-span-7">
+        <div class="relative mx-auto flex w-full max-w-7xl items-center justify-center px-4 sm:px-6 lg:px-8">
+            <div class="grid w-full items-center justify-items-center gap-8 text-center lg:grid-cols-12 lg:gap-12">
+               <div class="w-full space-y-6 lg:col-span-7">
                     {{-- BookingHai Signature Eyebrow Pill --}}
                     <div
-                        class="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1 shadow-xl backdrop-blur-xl sm:gap-2.5 sm:py-1.5 sm:pr-4 sm:pl-1.5">
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white p-1 shadow-md sm:h-7 sm:w-7">
+                        class="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/25 bg-white/15 py-0.5 pr-2.5 pl-0.5 shadow-xl backdrop-blur-xl sm:gap-2.5 sm:py-1.5 sm:pr-4 sm:pl-1.5">
+                        <span
+                            class="flex h-5 w-5 items-center justify-center rounded-full bg-white p-0.5 shadow-md sm:h-7 sm:w-7 sm:p-1">
                             <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
                         </span>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-brass-light sm:text-[11px] sm:tracking-[0.22em]">
+                        <span
+                            class="text-[9px] font-bold uppercase tracking-[0.12em] text-brass-light sm:text-[11px] sm:tracking-[0.22em]">
                             {{ $cleanTerm($cmsHero['eyebrow'] ?? null, 'BookingHai · Official Kolkata Property Collection') }}
                         </span>
-                        <span class="h-2 w-2 animate-pulse rounded-full bg-aurora-emerald"></span>
+                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-aurora-emerald sm:h-2 sm:w-2"></span>
                     </div>
 
-                    <h1 class="font-serif text-2xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    {{-- Mobile-Only Small Content on Hero Image --}}
+                    <div class="md:hidden">
+                        <p class="font-serif text-lg font-bold leading-snug text-white">
+                            Kolkata Heritage Stays, <span class="bh-text-shimmer">Luxury Suites &amp; Pods</span>
+                        </p>
+                        <p class="mt-0.5 text-[11px] leading-snug text-alabaster/85">
+                            Mukundapur &middot; Salt Lake Sector V &middot; Ballygunge
+                        </p>
+                    </div>
+
+                    <h1
+                        class="hidden font-serif text-2xl font-bold leading-[1.12] tracking-tight text-white md:block sm:text-5xl lg:text-6xl">
                         {{ $cleanTerm($cmsHero['headline_prefix'] ?? null, 'Quiet luxury suites, heritage stays &') }}
                         <span
                             class="bh-text-shimmer">{{ $cleanTerm($cmsHero['headline_gradient'] ?? null, 'architectural hostel pods') }}</span>
                         {{ $cleanTerm($cmsHero['headline_suffix'] ?? null, 'across Kolkata.') }}
                     </h1>
 
-                    <p class="max-w-2xl text-sm leading-relaxed text-alabaster/85 sm:text-base lg:text-lg">
+                    <p
+                        class="hidden max-w-2xl text-sm leading-relaxed text-alabaster/85 md:block sm:text-base lg:text-lg">
                         {{ $cleanTerm($cmsHero['subtitle'] ?? null, 'Book direct on BookingHai across precision-managed properties near Mukundapur hospital corridors, Salt Lake Sector V tech parks, and colonial Ballygunge boulevards.') }}
                     </p>
 
-                    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+                    <div class="hidden flex-wrap items-center gap-2.5 md:flex sm:gap-3.5">
                         <button type="button" wire:click="copyPromoCode" data-magnetic
                             class="glass-card-dark hcn-conic-frame inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[11px] transition hover:scale-[1.02] sm:gap-3 sm:px-5 sm:py-2.5 sm:text-xs">
                             <span
@@ -608,7 +630,7 @@
                     </div>
 
                     {{-- Direct BookingHai Guarantee Strip --}}
-                    <div class="flex flex-wrap items-center gap-3 pt-0.5 sm:gap-4 sm:pt-1">
+                    <div class="hidden flex-wrap items-center gap-3 pt-0.5 md:flex sm:gap-4 sm:pt-1">
                         <div class="flex items-center -space-x-2.5">
                             <span
                                 class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-midnight bg-white p-1 shadow-md sm:h-10 sm:w-10 sm:p-1.5">
@@ -627,7 +649,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap gap-1.5 sm:gap-2.5">
+                    <div class="hidden flex-wrap gap-1.5 md:flex sm:gap-2.5">
                         @foreach ($cmsHero['trust_badges'] ?? [] as $tb)
                             <span
                                 class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-alabaster/90 backdrop-blur-md sm:gap-1.5 sm:px-3.5 sm:py-1 sm:text-[11px]">
@@ -640,7 +662,7 @@
                 {{-- Hero Visual Card with Floating BookingHai Seal --}}
                 <div class="hidden md:block lg:col-span-5">
                     <div class="relative">
-                       
+
                         <div
                             class="bh-float-badge pointer-events-none absolute -top-4 right-4 z-20 hidden items-center gap-2 rounded-2xl bg-white px-3.5 py-2 shadow-2xl ring-1 ring-black/5 sm:flex">
                             <img src="{{ $bhLogoFull }}" alt="BookingHai"
@@ -719,15 +741,17 @@
                         </div>
                     </div>
                 </div>
-                
-                
+
+
             </div>
 
             {{-- =============================================================== --}}
             {{-- BOOKINGHAI LIVE SEARCH AVAILABILITY BAR                         --}}
             {{-- =============================================================== --}}
+
+            
             <form wire:submit="searchAvailability"
-                class="glass-card-dark hcn-conic-frame relative z-40 mt-10 grid gap-3 rounded-3xl p-4 shadow-2xl sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
+                class="glass-card-dark hcn-conic-frame relative z-40 mt-10 hidden gap-3 rounded-3xl p-4 shadow-2xl md:grid sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
 
                 <div class="relative lg:col-span-2" x-data="{
                     open: false,
@@ -927,7 +951,7 @@
 
         </div>
 
-        
+
     </section>
 
     {{-- ===================================================================== --}}
@@ -1586,7 +1610,10 @@
                     @php
                         $palette = $accentMap[$pillar['accent'] ?? 'emerald'] ?? $accentMap['emerald'];
                         $pillarImg =
-                            $pillar['image'] ?? ($pillarPhotoMap[$pIdx % count($pillarPhotoMap)] ?? ($sectionVisuals['pillars'][$pIdx % count($sectionVisuals['pillars'])] ?? '/images/hospitality/hero-sanctuary.svg'));
+                            $pillar['image'] ??
+                            ($pillarPhotoMap[$pIdx % count($pillarPhotoMap)] ??
+                                ($sectionVisuals['pillars'][$pIdx % count($sectionVisuals['pillars'])] ??
+                                    '/images/hospitality/hero-sanctuary.svg'));
                     @endphp
                     <div
                         class="glass-card spotlight-card hcn-ultra-card group {{ $palette['border'] }} flex flex-col overflow-hidden rounded-3xl">

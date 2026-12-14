@@ -12,7 +12,6 @@
 namespace Symfony\Component\HttpFoundation;
 
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
-use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
@@ -50,9 +49,6 @@ class BinaryFileResponse extends Response
      * @param string|null         $contentDisposition The type of Content-Disposition to set automatically with the filename
      * @param bool                $autoEtag           Whether the ETag header should be automatically set
      * @param bool                $autoLastModified   Whether the Last-Modified header should be automatically set
-     *
-     * @throws FileNotFoundException If the given path is not a file
-     * @throws FileException         If the file is not readable
      */
     public function __construct(\SplFileInfo|string $file, int $status = 200, array $headers = [], bool $public = true, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true)
     {
@@ -70,8 +66,7 @@ class BinaryFileResponse extends Response
      *
      * @return $this
      *
-     * @throws FileNotFoundException If the given path is not a file
-     * @throws FileException         If the file is not readable
+     * @throws FileException
      */
     public function setFile(\SplFileInfo|string $file, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true): static
     {
@@ -171,17 +166,8 @@ class BinaryFileResponse extends Response
         }
 
         if ('' === $filenameFallback && (!preg_match('/^[\x20-\x7e]*$/D', $filename) || str_contains($filename, '%'))) {
-            $encoding = mb_detect_encoding($filename, null, true) ?: '8bit';
-
-            for ($i = 0, $filenameLength = mb_strlen($filename, $encoding); $i < $filenameLength; ++$i) {
-                $char = mb_substr($filename, $i, 1, $encoding);
-
-                if ('%' === $char || \ord($char[0]) < 32 || \ord($char[0]) > 126) {
-                    $filenameFallback .= '_';
-                } else {
-                    $filenameFallback .= $char;
-                }
-            }
+            // one "_" per character of a UTF-8 name, per byte of a name in another encoding
+            $filenameFallback = (string) preg_replace('/[^\x20-\x7e]|%/'.(preg_match('//u', $filename) ? 'u' : ''), '_', $filename);
         }
 
         $dispositionHeader = $this->headers->makeDisposition($disposition, $filename, $filenameFallback);
@@ -257,7 +243,8 @@ class BinaryFileResponse extends Response
                     }
                 }
             } else {
-                $this->headers->set($type, $path);
+                // mod_xsendfile and lighttpd URL-decode the path
+                $this->headers->set($type, strtr(rawurlencode($path), ['%2F' => '/', '%5C' => '\\']));
                 $this->maxlen = 0;
             }
         } elseif ($request->headers->has('Range') && $request->isMethod('GET')) {
@@ -408,13 +395,5 @@ class BinaryFileResponse extends Response
         $this->deleteFileAfterSend = $shouldDelete;
 
         return $this;
-    }
-
-    /**
-     * Returns whether the file will be unlinked after the request is sent.
-     */
-    public function shouldDeleteFileAfterSend(): bool
-    {
-        return $this->deleteFileAfterSend;
     }
 }

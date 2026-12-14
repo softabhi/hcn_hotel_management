@@ -110,7 +110,6 @@ class Filesystem
      * Get the returned value of a file.
      *
      * @param  string  $path
-     * @param  array  $data
      * @return mixed
      *
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
@@ -135,7 +134,6 @@ class Filesystem
      * Require the given file once.
      *
      * @param  string  $path
-     * @param  array  $data
      * @return mixed
      *
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
@@ -585,9 +583,9 @@ class Filesystem
             return false;
         }
 
-        $running = class_exists(\Phar::class, false) ? \Phar::running() : '';
+        $running = class_exists(\Phar::class, false) ? str_replace('\\', '/', \Phar::running()) : '';
 
-        return $running === '' || ! str_starts_with($path, $running.'/');
+        return $running === '' || ! str_starts_with(str_replace('\\', '/', $path), $running.'/');
     }
 
     /**
@@ -648,8 +646,6 @@ class Filesystem
 
     /**
      * Get all the directories within a given directory (recursive).
-     *
-     * @return array
      */
     public function allDirectories(string $directory): array
     {

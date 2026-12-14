@@ -62,7 +62,9 @@ class DatabaseTransactionsManager
      * @param  string  $connection
      * @param  int  $levelBeingCommitted
      * @param  int  $newTransactionLevel
-     * @return array
+     * @return \Illuminate\Support\Collection<int, \Illuminate\Database\DatabaseTransactionRecord>|array{}
+     *
+     * @phpstan-return ($newTransactionLevel is 0 ? \Illuminate\Support\Collection<int, \Illuminate\Database\DatabaseTransactionRecord> : \Illuminate\Support\Collection<int, \Illuminate\Database\DatabaseTransactionRecord>|array{})
      */
     public function commit($connection, $levelBeingCommitted, $newTransactionLevel)
     {
@@ -184,7 +186,6 @@ class DatabaseTransactionsManager
     /**
      * Remove all transactions that are children of the given transaction.
      *
-     * @param  \Illuminate\Database\DatabaseTransactionRecord  $transaction
      * @return void
      */
     protected function removeCommittedTransactionsThatAreChildrenOf(DatabaseTransactionRecord $transaction)

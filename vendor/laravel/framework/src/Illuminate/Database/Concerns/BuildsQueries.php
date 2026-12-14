@@ -535,7 +535,7 @@ trait BuildsQueries
                         $originalColumn = $this->getOriginalColumnNameForCursorPagination($union, $column);
                         $union->where(function ($unionBuilder) use ($column, $direction, $cursor, $i, $orders, $addCursorConditions, $originalColumn, $union) {
                             $unionBuilder->where(
-                                $originalColumn,
+                                $originalColumn !== $column && Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
                                 $direction === 'asc' ? '>' : '<',
                                 $cursor->parameter($column)
                             );
@@ -573,7 +573,6 @@ trait BuildsQueries
      * Get the original column name of the given column, without any aliasing.
      *
      * @param  \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<*>  $builder
-     * @param  string  $parameter
      * @return string
      */
     protected function getOriginalColumnNameForCursorPagination($builder, string $parameter)
