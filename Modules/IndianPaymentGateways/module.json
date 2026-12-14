@@ -1,0 +1,20 @@
+{
+    "key": "indian_payment_gateways",
+    "directory": "IndianPaymentGateways",
+    "name": "Indian Payment Gateways & Dynamic UPI Suite",
+    "tagline": "Razorpay, PhonePe, Paytm, Cashfree, PayU, CCAvenue, Easebuzz & Zero-MDR Dynamic UPI QR",
+    "description": "Complete Indian hospitality payment hub supporting UPI Intent (GPay, PhonePe, Paytm, BHIM), Dynamic UPI QR, RuPay Credit on UPI, Cards, 60+ Indian NetBanking banks, Wallets & EMI. Configure API keys, toggle Sandbox/Live, and accept verified payments on Website & Flutter App.",
+    "version": "1.4.0",
+    "namespace": "Modules\\IndianPaymentGateways\\",
+    "provider": "Modules\\IndianPaymentGateways\\Providers\\IndianPaymentGatewaysServiceProvider",
+    "service": "Modules\\IndianPaymentGateways\\Services\\IndianPaymentGatewayService",
+    "seeder": "Modules\\IndianPaymentGateways\\Database\\Seeders\\IndianPaymentGatewaysSeeder",
+    "admin_route": "admin.payment-gateways",
+    "admin_console_label": "Configure Payment Gateways →",
+    "default_config": {
+        "default_gateway": "razorpay",
+        "enable_upi_intent": true,
+        "enable_dynamic_qr": true,
+        "auto_capture_to_folio": true
+    }
+}

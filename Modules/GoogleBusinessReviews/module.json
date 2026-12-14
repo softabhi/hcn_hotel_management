@@ -1,0 +1,21 @@
+{
+    "key": "google_business_reviews",
+    "directory": "GoogleBusinessReviews",
+    "name": "Google My Business Live Reviews",
+    "tagline": "Real-time Google Places / GBP review sync across Web & Flutter App",
+    "description": "Connects via Google Places API (New v1) or Google Business Profile OAuth to fetch, cache, moderate, and showcase verified Google Business star ratings and owner responses on the Front Website and Flutter App.",
+    "version": "1.5.0",
+    "namespace": "Modules\\GoogleBusinessReviews\\",
+    "provider": "Modules\\GoogleBusinessReviews\\Providers\\GoogleBusinessReviewsServiceProvider",
+    "service": "Modules\\GoogleBusinessReviews\\Services\\GoogleBusinessReviewService",
+    "seeder": "Modules\\GoogleBusinessReviews\\Database\\Seeders\\GoogleBusinessReviewsSeeder",
+    "default_config": {
+        "api_key": "",
+        "gbp_access_token": "",
+        "organization_place_id": "",
+        "property_place_ids": [],
+        "min_rating": 4,
+        "max_reviews": 12,
+        "google_write_review_url": "https://search.google.com/local/writereview"
+    }
+}

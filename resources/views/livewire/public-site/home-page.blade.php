@@ -1,0 +1,2412 @@
+@php
+    $cleanTerm = fn(?string $text, string $fallback = '') => str_ireplace(
+        ['HCN Guest House Pvt. Ltd.', 'HCN Hospitality', 'HCN', 'Sanctuaries', 'sanctuaries', 'Sanctuary', 'sanctuary'],
+        ['BookingHai Hospitality', 'BookingHai', 'BookingHai', 'Properties', 'properties', 'Property', 'property'],
+        (string) ($text !== null && $text !== '' ? $text : $fallback),
+    );
+
+    $bhLogoIcon = file_exists(public_path('images/logo_without_name_light.png'))
+        ? asset('images/logo_without_name_light.png')
+        : asset('images/logo_without_name_light.PNG');
+
+    $bhLogoFull = file_exists(public_path('images/logo_with_name_light.PNG'))
+        ? asset('images/logo_with_name_light.PNG')
+        : asset('images/logo_with_name_light.png');
+
+    $accentMap = [
+        'emerald' => [
+            'badge' => 'border-aurora-emerald/30 bg-aurora-emerald/15 text-aurora-emerald',
+            'glow' => 'from-aurora-emerald/25 via-aurora-teal/10 to-transparent',
+            'border' => 'hover:border-aurora-emerald/55',
+            'dot' => 'bg-aurora-emerald',
+        ],
+        'indigo' => [
+            'badge' => 'border-aurora-indigo/30 bg-aurora-indigo/15 text-aurora-indigo',
+            'glow' => 'from-aurora-indigo/25 via-aurora-violet/10 to-transparent',
+            'border' => 'hover:border-aurora-indigo/55',
+            'dot' => 'bg-aurora-indigo',
+        ],
+        'brass' => [
+            'badge' => 'border-brass/40 bg-brass/15 text-amber-burnt',
+            'glow' => 'from-brass/30 via-aurora-amber/10 to-transparent',
+            'border' => 'hover:border-brass/65',
+            'dot' => 'bg-brass',
+        ],
+        'rose' => [
+            'badge' => 'border-aurora-rose/30 bg-aurora-rose/15 text-aurora-rose',
+            'glow' => 'from-aurora-rose/25 via-transparent to-transparent',
+            'border' => 'hover:border-aurora-rose/55',
+            'dot' => 'bg-aurora-rose',
+        ],
+        'teal' => [
+            'badge' => 'border-aurora-teal/30 bg-aurora-teal/15 text-aurora-teal',
+            'glow' => 'from-aurora-teal/25 via-aurora-emerald/10 to-transparent',
+            'border' => 'hover:border-aurora-teal/55',
+            'dot' => 'bg-aurora-teal',
+        ],
+        'violet' => [
+            'badge' => 'border-aurora-violet/30 bg-aurora-violet/15 text-aurora-violet',
+            'glow' => 'from-aurora-violet/25 via-aurora-indigo/10 to-transparent',
+            'border' => 'hover:border-aurora-violet/55',
+            'dot' => 'bg-aurora-violet',
+        ],
+    ];
+
+    $showcaseCount = $featuredCategories->count();
+    $activeShowcase =
+        $showcaseCount > 0 ? $featuredCategories->values()->get($activeShowcaseIndex % $showcaseCount) : null;
+
+    $showcaseGallery = [];
+    if ($activeShowcase) {
+        $rtImgs = is_array($activeShowcase->images_json ?? null)
+            ? array_values(array_filter($activeShowcase->images_json))
+            : [];
+        $showcaseGallery = array_merge($showcaseGallery, $rtImgs);
+
+        if ($activeShowcase->relationLoaded('rooms')) {
+            foreach ($activeShowcase->rooms as $unitRoom) {
+                $uImgs = is_array($unitRoom->images_json ?? null)
+                    ? array_values(array_filter($unitRoom->images_json))
+                    : [];
+                foreach ($uImgs as $uImg) {
+                    if (!in_array($uImg, $showcaseGallery, true)) {
+                        $showcaseGallery[] = $uImg;
+                    }
+                }
+            }
+        }
+
+        if (
+            !empty($activeShowcase->property?->hero_image) &&
+            !in_array($activeShowcase->property->hero_image, $showcaseGallery, true)
+        ) {
+            $showcaseGallery[] = $activeShowcase->property->hero_image;
+        }
+    }
+    if (empty($showcaseGallery)) {
+        $showcaseGallery = $sectionVisuals['hero_thumbs'] ?? ['/images/hospitality/hero-sanctuary.svg'];
+    }
+    $activeShowcasePhoto =
+        $showcaseGallery[$activeShowcaseImageIndex % count($showcaseGallery)] ??
+        '/images/hospitality/hero-sanctuary.svg';
+
+    $propertyPhotoPool = $properties->flatMap(fn($p) => $p->allGalleryImages())->unique()->values()->all();
+    if (empty($propertyPhotoPool)) {
+        $propertyPhotoPool = $sectionVisuals['hero_thumbs'] ?? ['/images/hospitality/hero-sanctuary.svg'];
+    }
+
+    $searchablePropertyItems = $allActiveProperties
+        ->map(
+            fn($ap) => [
+                'slug' => $ap->slug,
+                'name' => $ap->name,
+                'area' => $ap->area,
+                'type' => method_exists($ap->type, 'label') ? $ap->type->label() : 'Property',
+                'image' => $ap->hero_image ?: '/images/hospitality/hero-sanctuary.svg',
+            ],
+        )
+        ->values()
+        ->all();
+@endphp
+
+<div class="relative overflow-x-clip" x-data
+    @mousemove.window="
+        const target = $event.target.closest('.hcn-ultra-card');
+        if (target) {
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--mx', ($event.clientX - rect.left) + 'px');
+            target.style.setProperty('--my', ($event.clientY - rect.top) + 'px');
+        }
+     ">
+    @include('partials.bookinghai-loader', [
+        'enableInitialPreloader' => true,
+        'preloaderSubtitle' => 'BookingHai · Verifying Live Kolkata Suites & Pods',
+    ])
+
+    {{-- ULTRA-PREMIUM MOTION, CURSOR AURORA, BRAND BADGES & SPACING ENGINE --}}
+    <style>
+        @keyframes hcnKenBurnsSlow {
+            0% {
+                transform: scale(1) translate3d(0, 0, 0);
+            }
+
+            50% {
+                transform: scale(1.07) translate3d(-1.2%, -1%, 0);
+            }
+
+            100% {
+                transform: scale(1) translate3d(0, 0, 0);
+            }
+        }
+
+        @keyframes hcnLuxurySheen {
+            0% {
+                transform: translateX(-140%) skewX(-18deg);
+            }
+
+            100% {
+                transform: translateX(240%) skewX(-18deg);
+            }
+        }
+
+        @keyframes hcnVerticalLevitate {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-7px);
+            }
+        }
+
+        @keyframes bhGradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes bhBtnBeam {
+            0% {
+                transform: translateX(-160%) skewX(-22deg);
+            }
+
+            45%,
+            100% {
+                transform: translateX(260%) skewX(-22deg);
+            }
+        }
+
+        @keyframes bhBadgeFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-5px) rotate(1.5deg);
+            }
+        }
+
+        .hcn-kenburns {
+            animation: hcnKenBurnsSlow 22s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .hcn-levitate {
+            animation: hcnVerticalLevitate 5.8s ease-in-out infinite;
+        }
+
+        .hcn-levitate-delayed {
+            animation: hcnVerticalLevitate 7.2s ease-in-out 1.6s infinite;
+        }
+
+        .bh-float-badge {
+            animation: bhBadgeFloat 5s ease-in-out infinite;
+        }
+
+        /* Animated Luxury Gradient Text */
+        .bh-text-shimmer {
+            background: linear-gradient(110deg, #ff9900 0%, #e2c777 28%, #10b981 58%, #38bdf8 82%, #ff9900 100%);
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: bhGradientShift 6.5s linear infinite;
+        }
+
+        /* Ultra-Premium Interactive Cursor-Glow & Lift Card */
+        .hcn-ultra-card {
+            position: relative;
+            transition:
+                transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease;
+        }
+
+        .hcn-ultra-card:hover {
+            transform: translateY(-6px);
+            box-shadow:
+                0 28px 58px -14px rgba(10, 18, 36, 0.24),
+                0 0 32px -8px rgba(0, 82, 204, 0.18),
+                0 0 20px -10px rgba(255, 153, 0, 0.22);
+        }
+
+        /* Interactive Mouse-Tracking Radial Spotlight */
+        .hcn-ultra-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%),
+                    rgba(255, 153, 0, 0.11),
+                    rgba(0, 82, 204, 0.06) 45%,
+                    transparent 75%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hcn-ultra-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Diagonal Specular Glass Sweep */
+        .hcn-ultra-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 55%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transform: translateX(-160%) skewX(-18deg);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .hcn-ultra-card:hover::after {
+            animation: hcnLuxurySheen 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hcn-img-zoom {
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .group:hover .hcn-img-zoom {
+            transform: scale(1.08);
+        }
+
+        /* Animated Flowing Gradient Frame */
+        .hcn-conic-frame {
+            position: relative;
+        }
+
+        .hcn-conic-frame::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1.25px;
+            background: linear-gradient(125deg, #ff9900, #0052cc, #10b981, #e2c777, #ff9900);
+            background-size: 260% 260%;
+            animation: bhGradientShift 7s ease infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Specular Beam on Primary CTA Buttons */
+        .bh-btn-shine {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        .bh-btn-shine:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 30px -6px rgba(255, 153, 0, 0.38);
+        }
+
+        .bh-btn-shine::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: translateX(-160%) skewX(-22deg);
+            animation: bhBtnBeam 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            pointer-events: none;
+        }
+
+        /* Crisp BookingHai Mini Brand Pills */
+        .bh-brand-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            box-shadow: 0 4px 14px rgba(10, 18, 36, 0.08);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #0b1220;
+        }
+
+        .bh-brand-chip-dark {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.28rem 0.8rem 0.28rem 0.32rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(14px);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #f8fafc;
+        }
+
+        .bh-mini-icon-disc {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.4rem;
+            height: 1.4rem;
+            border-radius: 9999px;
+            background: #ffffff;
+            padding: 2px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
+        }
+
+        .bh-wordmark-badge {
+            display: inline-flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 0.75rem;
+            padding: 0.3rem 0.65rem;
+            box-shadow: 0 6px 18px rgba(10, 18, 36, 0.16);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        /* Search Input & Solid Opaque Dark Dropdown */
+        .hcn-dark-field {
+            background-color: #0b1326 !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            line-height: 1.25rem;
+            color-scheme: dark;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .hcn-dark-field:focus {
+            border-color: #ff9900 !important;
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.2) !important;
+        }
+
+        .hcn-search-input {
+            padding-top: 0.65rem !important;
+            padding-bottom: 0.65rem !important;
+            padding-left: 2.55rem !important;
+            padding-right: 2.35rem !important;
+            width: 100%;
+        }
+
+        .hcn-search-input::placeholder {
+            color: rgba(241, 245, 249, 0.68) !important;
+        }
+
+        .hcn-search-icon-left {
+            position: absolute;
+            top: 50%;
+            left: 0.85rem;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #ff9900;
+        }
+
+        .hcn-search-action-right {
+            position: absolute;
+            top: 50%;
+            right: 0.55rem;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.65rem;
+            height: 1.65rem;
+            border-radius: 9999px;
+            color: #e2c777;
+            transition: background-color 0.2s ease;
+        }
+
+        .hcn-search-action-right:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .hcn-search-dropdown {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 0.5rem);
+            z-index: 160 !important;
+            background-color: #091122 !important;
+            border: 1px solid rgba(255, 153, 0, 0.42) !important;
+            border-radius: 1rem;
+            padding: 0.55rem;
+            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+            max-height: 18rem;
+            overflow-y: auto;
+        }
+
+        .hcn-search-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border-radius: 0.75rem;
+            text-align: left;
+            background-color: transparent;
+            transition: background-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .hcn-search-item:hover {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            transform: translateX(2px);
+        }
+
+        .hcn-search-thumb {
+            width: 2.35rem;
+            height: 2.35rem;
+            border-radius: 0.55rem;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .hcn-clean-select {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23e2c777' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 0.75rem center !important;
+            background-size: 0.95rem 0.95rem !important;
+            padding-right: 2.25rem !important;
+        }
+
+        /* Experience Horizontal Split Card */
+        .hcn-exp-card {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .hcn-exp-media {
+            position: relative;
+            height: 13rem;
+            overflow: hidden;
+            background: #0b1220;
+        }
+
+        @media (min-width: 640px) {
+            .hcn-exp-card {
+                grid-template-columns: 220px minmax(0, 1fr);
+            }
+
+            .hcn-exp-media {
+                height: 100%;
+                min-height: 15.5rem;
+            }
+        }
+
+        .hcn-section-spacing {
+            padding-top: 4rem;
+            padding-bottom: 4rem;
+        }
+
+        .hcn-section-head {
+            margin-bottom: 2.35rem !important;
+        }
+
+        .hcn-cta-bottom-section {
+            padding-top: 1.5rem !important;
+            padding-bottom: 5.25rem !important;
+        }
+    </style>
+
+    {{-- ===================================================================== --}}
+    {{-- 1. AURORA HERO, BOOKINGHAI SEAL, SEARCH COMBOBOX & LIVE KPI CARDS     --}}
+    {{-- ===================================================================== --}}
+    <section x-data="{
+        activeHeroThumb: 0,
+        heroSlides: [
+            { url: '/images/kolkata/victoria-memorial.jpg', title: 'Victoria Memorial · Maidan', tag: 'Heritage Heart of Kolkata' },
+            { url: '/images/kolkata/howrah-bridge.jpg', title: 'Howrah Bridge · Hooghly', tag: 'Iconic City Gateway' },
+            { url: '/images/kolkata/princep-ghat.png', title: 'Princep Ghat · Riverfront', tag: 'Blue-Hour Promenade' },
+            { url: '/images/kolkata/biswa-bangla-ecopark.png', title: 'Biswa Bangla & Eco Park', tag: 'New Town · Salt Lake' }
+        ]
+    }"
+        class="aurora-hero-mesh relative overflow-visible pt-20 pb-8 text-alabaster sm:pt-28 sm:pb-12 lg:pt-36 lg:pb-16">
+
+        {{-- Ambient Background Layer --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden">
+            <div class="absolute inset-0 opacity-[0.22] mix-blend-luminosity">
+                <img :src="heroSlides[activeHeroThumb].url" alt=""
+                    class="hcn-kenburns h-full w-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-midnight via-midnight/80 to-midnight"></div>
+            </div>
+            <div class="aurora-orb absolute -top-24 -left-24 h-80 w-80 rounded-full bg-aurora-emerald/35 blur-3xl">
+            </div>
+            <div class="aurora-orb-slow absolute top-10 right-0 h-96 w-96 rounded-full bg-aurora-indigo/35 blur-3xl">
+            </div>
+            <div class="aurora-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-brass/25 blur-3xl"></div>
+        </div>
+
+        <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                <div class="space-y-4 sm:space-y-6 lg:col-span-7">
+                    {{-- BookingHai Signature Eyebrow Pill --}}
+                    <div
+                        class="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1 shadow-xl backdrop-blur-xl sm:gap-2.5 sm:py-1.5 sm:pr-4 sm:pl-1.5">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white p-1 shadow-md sm:h-7 sm:w-7">
+                            <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                        </span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-brass-light sm:text-[11px] sm:tracking-[0.22em]">
+                            {{ $cleanTerm($cmsHero['eyebrow'] ?? null, 'BookingHai · Official Kolkata Property Collection') }}
+                        </span>
+                        <span class="h-2 w-2 animate-pulse rounded-full bg-aurora-emerald"></span>
+                    </div>
+
+                    <h1 class="font-serif text-2xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                        {{ $cleanTerm($cmsHero['headline_prefix'] ?? null, 'Quiet luxury suites, heritage stays &') }}
+                        <span
+                            class="bh-text-shimmer">{{ $cleanTerm($cmsHero['headline_gradient'] ?? null, 'architectural hostel pods') }}</span>
+                        {{ $cleanTerm($cmsHero['headline_suffix'] ?? null, 'across Kolkata.') }}
+                    </h1>
+
+                    <p class="max-w-2xl text-sm leading-relaxed text-alabaster/85 sm:text-base lg:text-lg">
+                        {{ $cleanTerm($cmsHero['subtitle'] ?? null, 'Book direct on BookingHai across precision-managed properties near Mukundapur hospital corridors, Salt Lake Sector V tech parks, and colonial Ballygunge boulevards.') }}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+                        <button type="button" wire:click="copyPromoCode" data-magnetic
+                            class="glass-card-dark hcn-conic-frame inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[11px] transition hover:scale-[1.02] sm:gap-3 sm:px-5 sm:py-2.5 sm:text-xs">
+                            <span
+                                class="rounded-full bg-aurora-emerald/20 px-2 py-0.5 font-mono font-bold text-aurora-emerald sm:px-2.5">
+                                {{ $cmsHero['promo_code'] ?? 'WELCOME10' }}
+                            </span>
+                            <span class="text-alabaster/95">
+                                {{ $promoCopied ? '✓ Code Ready! Apply at BookingHai Checkout' : $cleanTerm($cmsHero['promo_label'] ?? null, 'for 10% instant savings on BookingHai direct stays') }}
+                            </span>
+                        </button>
+
+                        <a href="{{ route('properties.index') }}" wire:navigate data-magnetic
+                            class="btn-aurora-gold bh-btn-shine inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-widest sm:px-7 sm:py-3 sm:text-xs">
+                            <span>Explore Properties</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+
+                    {{-- Direct BookingHai Guarantee Strip --}}
+                    <div class="flex flex-wrap items-center gap-3 pt-0.5 sm:gap-4 sm:pt-1">
+                        <div class="flex items-center -space-x-2.5">
+                            <span
+                                class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-midnight bg-white p-1 shadow-md sm:h-10 sm:w-10 sm:p-1.5">
+                                <img src="{{ $bhLogoIcon }}" alt="BookingHai Verified"
+                                    class="h-full w-full object-contain">
+                            </span>
+                            @foreach (array_slice($propertyPhotoPool, 0, 3) as $pThumb)
+                                <img src="{{ $pThumb }}" alt="BookingHai Property"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                    class="h-8 w-8 rounded-full border-2 border-midnight object-cover shadow-md sm:h-10 sm:w-10">
+                            @endforeach
+                        </div>
+                        <div class="text-[11px] text-alabaster/85 sm:text-xs">
+                            <span class="font-bold text-white">BookingHai Direct Guarantee</span> &middot; Zero OTA
+                            Markup &amp; Instant SAC 996311 GST Folios
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 sm:gap-2.5">
+                        @foreach ($cmsHero['trust_badges'] ?? [] as $tb)
+                            <span
+                                class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-alabaster/90 backdrop-blur-md sm:gap-1.5 sm:px-3.5 sm:py-1 sm:text-[11px]">
+                                <span class="text-aurora-emerald">&#10003;</span> {{ $cleanTerm($tb) }}
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Hero Visual Card with Floating BookingHai Seal --}}
+                <div class="hidden md:block lg:col-span-5">
+                    <div class="relative">
+                       
+                        <div
+                            class="bh-float-badge pointer-events-none absolute -top-4 right-4 z-20 hidden items-center gap-2 rounded-2xl bg-white px-3.5 py-2 shadow-2xl ring-1 ring-black/5 sm:flex">
+                            <img src="{{ $bhLogoFull }}" alt="BookingHai"
+                                style="height: 22px; width: auto; object-fit: contain;">
+                            <span
+                                class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">Verified</span>
+                        </div>
+
+                        <div class="glass-card-dark hcn-conic-frame hcn-ultra-card relative overflow-hidden rounded-3xl p-4 shadow-2xl"
+                            data-tilt>
+                            <div class="relative h-72 overflow-hidden rounded-2xl sm:h-80">
+                                <img :src="heroSlides[activeHeroThumb].url" src="/images/kolkata/victoria-memorial.jpg"
+                                    alt="Kolkata Iconic Landmarks & BookingHai Stays"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                    class="hcn-kenburns h-full w-full object-cover">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-midnight/95 via-midnight/25 to-transparent">
+                                </div>
+
+                                <div
+                                    class="hcn-levitate absolute top-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-midnight/85 py-1 pr-3 pl-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300 backdrop-blur-md">
+                                    <span class="flex h-4 w-4 items-center justify-center rounded-full bg-white p-0.5">
+                                        <img src="{{ $bhLogoIcon }}" alt=""
+                                            class="h-full w-full object-contain">
+                                    </span>
+                                    <span x-text="heroSlides[activeHeroThumb].tag">Heritage Heart of Kolkata</span>
+                                </div>
+
+                                <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                                    <div>
+                                        <span
+                                            class="rounded-full bg-aurora-indigo/45 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-alabaster backdrop-blur-md">
+                                            Kolkata City &amp; Nearby Stays
+                                        </span>
+                                        <p class="mt-1 font-serif text-lg font-semibold text-white sm:text-xl"
+                                            x-text="heroSlides[activeHeroThumb].title">
+                                            Victoria Memorial &middot; Maidan</p>
+                                    </div>
+                                    <span
+                                        class="hcn-pulse-glow rounded-2xl border border-brass-light/40 bg-midnight/90 px-3.5 py-2 text-right font-mono text-xs backdrop-blur-md">
+                                        <span class="block text-[10px] text-alabaster/65">FROM</span>
+                                        <strong class="text-sm text-brass-light">&#8377;899</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 grid grid-cols-4 gap-2">
+                                <template x-for="(slide, sIdx) in heroSlides" :key="sIdx">
+                                    <button type="button" @click="activeHeroThumb = sIdx"
+                                        :class="activeHeroThumb === sIdx ? 'ring-2 ring-brass-light opacity-100 scale-[1.03]' :
+                                            'opacity-65 hover:opacity-95'"
+                                        class="group relative h-12 overflow-hidden rounded-xl border border-white/15 transition duration-300">
+                                        <img :src="slide.url" :alt="slide.title"
+                                            class="h-full w-full object-cover">
+                                    </button>
+                                </template>
+                            </div>
+
+                            <div class="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
+                                <div
+                                    class="rounded-xl border border-white/10 bg-white/[0.06] p-2.5 transition hover:bg-white/10">
+                                    <p class="font-mono font-bold text-aurora-emerald">300 Mbps</p>
+                                    <p class="text-alabaster/70">Dual-ISP Fiber</p>
+                                </div>
+                                <div
+                                    class="rounded-xl border border-white/10 bg-white/[0.06] p-2.5 transition hover:bg-white/10">
+                                    <p class="font-mono font-bold text-brass-light">SAC 996311</p>
+                                    <p class="text-alabaster/70">Auto GST Slabs</p>
+                                </div>
+                                <div
+                                    class="rounded-xl border border-white/10 bg-white/[0.06] p-2.5 transition hover:bg-white/10">
+                                    <p class="font-mono font-bold text-aurora-indigo">30m Hold</p>
+                                    <p class="text-alabaster/70">Zero Double-Book</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                
+            </div>
+
+            {{-- =============================================================== --}}
+            {{-- BOOKINGHAI LIVE SEARCH AVAILABILITY BAR                         --}}
+            {{-- =============================================================== --}}
+            <form wire:submit="searchAvailability"
+                class="glass-card-dark hcn-conic-frame relative z-40 mt-10 grid gap-3 rounded-3xl p-4 shadow-2xl sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
+
+                <div class="relative lg:col-span-2" x-data="{
+                    open: false,
+                    items: @js($searchablePropertyItems),
+                    get filteredItems() {
+                        const q = ($wire.searchKeyword || '').toLowerCase().trim();
+                        if (!q) return this.items;
+                        const matches = this.items.filter(i =>
+                            i.name.toLowerCase().includes(q) ||
+                            i.area.toLowerCase().includes(q) ||
+                            i.type.toLowerCase().includes(q)
+                        );
+                        return matches.length > 0 ? matches : this.items;
+                    },
+                    get hasExactMatch() {
+                        const q = ($wire.searchKeyword || '').toLowerCase().trim();
+                        if (!q) return true;
+                        return this.items.some(i =>
+                            i.name.toLowerCase().includes(q) ||
+                            i.area.toLowerCase().includes(q) ||
+                            i.type.toLowerCase().includes(q)
+                        );
+                    }
+                }" @click.outside="open = false">
+                    <label
+                        class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-brass-light">
+                        <img src="{{ $bhLogoIcon }}" alt=""
+                            style="width: 13px; height: 13px; object-fit: contain;"
+                            class="rounded-xs bg-white p-[1px]">
+                        <span>BookingHai Property / Search</span>
+                    </label>
+                    <div class="relative mt-1.5">
+                        <span class="hcn-search-icon-left">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+
+                        <input type="text" wire:model.live.debounce.250ms="searchKeyword" @focus="open = true"
+                            @input="open = true; if ($wire.searchProperty !== '') { $wire.set('searchProperty', ''); }"
+                            placeholder="All Kolkata Properties (or search...)"
+                            class="hcn-dark-field hcn-search-input">
+
+                        @if ($searchKeyword !== '' || $searchProperty !== '')
+                            <button type="button" wire:click="clearPropertySearch" @click="open = false"
+                                title="Clear search" class="hcn-search-action-right">
+                                ✕
+                            </button>
+                        @else
+                            <button type="button" @click="open = !open" aria-label="Toggle property dropdown"
+                                class="hcn-search-action-right">
+                                <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        @endif
+
+                        {{-- Solid Opaque Dark Dropdown Panel --}}
+                        <div x-show="open" x-transition x-cloak style="display: none;"
+                            class="hcn-search-dropdown hcn-inner-scroll">
+
+                            <button type="button" wire:click="selectPropertyOption('', '')" @click="open = false"
+                                class="hcn-search-item justify-between"
+                                style="{{ $searchProperty === '' ? 'background-color: rgba(16, 185, 129, 0.16);' : '' }}">
+                                <span class="flex items-center gap-2 text-xs font-bold text-white">
+                                    <span class="bh-mini-icon-disc">
+                                        <img src="{{ $bhLogoIcon }}" alt=""
+                                            class="h-full w-full object-contain">
+                                    </span>
+                                    <span>All BookingHai Properties</span>
+                                </span>
+                                <span
+                                    class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                                    {{ count($searchablePropertyItems) }} Live
+                                </span>
+                            </button>
+
+                            <template x-if="!hasExactMatch">
+                                <div
+                                    class="my-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-brass-light">
+                                    No exact title match — showing all existing BookingHai properties:
+                                </div>
+                            </template>
+
+                            <div class="mt-1 space-y-1">
+                                <template x-for="item in filteredItems" :key="item.slug">
+                                    <button type="button"
+                                        @click="$wire.selectPropertyOption(item.slug, item.name + ' (' + item.area + ')'); open = false"
+                                        class="hcn-search-item">
+                                        <img :src="item.image" alt=""
+                                            onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                            class="hcn-search-thumb">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="truncate text-xs font-semibold text-white" x-text="item.name">
+                                            </div>
+                                            <div class="truncate text-[11px] text-alabaster/75"
+                                                x-text="item.area + ' · ' + item.type"></div>
+                                        </div>
+                                        <span class="text-[10px] font-bold text-aurora-emerald">Select &rarr;</span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Stay
+                        Type</label>
+                    <select wire:model.live="stayMode"
+                        class="hcn-dark-field hcn-clean-select mt-1.5 w-full px-3 py-2.5">
+                        <option value="all">Suites &amp; Pods</option>
+                        <option value="room">Private Suites</option>
+                        <option value="bed">Hostel Capsule Pods</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label
+                        class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-In</label>
+                    <input type="date" wire:model="checkIn" class="hcn-dark-field mt-1.5 w-full px-3 py-2">
+                </div>
+
+                <div>
+                    <label
+                        class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-Out</label>
+                    <input type="date" wire:model="checkOut" class="hcn-dark-field mt-1.5 w-full px-3 py-2">
+                </div>
+
+                <div>
+                    <button type="submit" data-magnetic
+                        class="btn-aurora bh-btn-shine w-full rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg">
+                        Check Live Rooms &rarr;
+                    </button>
+                </div>
+            </form>
+
+            {{-- Related Search Matches Drawer --}}
+            @if (trim($searchKeyword) !== '' || $searchProperty !== '')
+                <div class="relative z-20 mt-4 rounded-2xl border border-white/20 p-4 shadow-xl"
+                    style="background-color: #091122;">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs text-white">
+                            <span class="bh-mini-icon-disc">
+                                <img src="{{ $bhLogoIcon }}" alt="" class="h-full w-full object-contain">
+                            </span>
+                            @if ($showingFallbackExisting)
+                                <span>No exact match for <strong
+                                        class="text-brass-light">"{{ $searchKeyword }}"</strong> — showing all
+                                    <strong>{{ $properties->count() }} BookingHai Kolkata properties</strong>
+                                    below.</span>
+                            @else
+                                <span>BookingHai Live Filter: <strong
+                                        class="text-aurora-emerald">{{ $properties->count() }} matching
+                                        {{ $properties->count() === 1 ? 'property' : 'properties' }}</strong>
+                                    @if ($relatedRoomMatches->isNotEmpty())
+                                        &amp; <strong>{{ $relatedRoomMatches->count() }} related room
+                                            categories</strong>
+                                    @endif
+                                </span>
+                            @endif
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <a href="#kolkata-properties"
+                                class="text-[11px] font-bold uppercase tracking-wider text-brass-light hover:underline">View
+                                Properties &darr;</a>
+                            <button type="button" wire:click="clearPropertySearch"
+                                class="rounded-full border border-white/20 px-3 py-0.5 text-[10px] text-white hover:bg-white/10">Reset</button>
+                        </div>
+                    </div>
+
+                    @if ($relatedRoomMatches->isNotEmpty())
+                        <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach ($relatedRoomMatches as $rMatch)
+                                <a href="{{ route('rooms.show', [$rMatch->property->slug, $rMatch->slug]) }}"
+                                    wire:navigate
+                                    class="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 p-2 transition hover:border-brass-light/45 hover:bg-white/10">
+                                    <img src="{{ $rMatch->images_json[0] ?? ($rMatch->property->hero_image ?? '/images/hospitality/hero-sanctuary.svg') }}"
+                                        alt="{{ $rMatch->name }}" class="h-10 w-10 shrink-0 rounded-lg object-cover">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-xs font-semibold text-white">{{ $rMatch->name }}</p>
+                                        <p class="truncate text-[10px] text-alabaster/70">
+                                            {{ $rMatch->property->area }} ·
+                                            &#8377;{{ number_format((float) $rMatch->base_rate) }}/night
+                                        </p>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+
+        </div>
+
+        
+    </section>
+
+    {{-- ===================================================================== --}}
+    {{-- 2. INFINITE MARQUEE RIBBON WITH BOOKINGHAI MEDALLIONS                 --}}
+    {{-- ===================================================================== --}}
+    <div class="marquee-wrapper overflow-hidden border-y border-white/10 bg-midnight py-3.5 text-xs text-alabaster">
+        <div class="marquee-track">
+            @for ($loopCopy = 0; $loopCopy < 2; $loopCopy++)
+                <div class="flex shrink-0 items-center gap-8 px-4">
+                    <span
+                        class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-0.5 pr-3 pl-1 font-bold tracking-wider text-brass-light uppercase">
+                        <span class="bh-mini-icon-disc" style="width: 18px; height: 18px;">
+                            <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                        </span>
+                        <span>BookingHai Direct</span>
+                    </span>
+                    @foreach ($cmsMarquee as $mIdx => $mItem)
+                        <span class="inline-flex items-center gap-2.5 font-medium tracking-wide text-alabaster/90">
+                            <img src="{{ $propertyPhotoPool[$mIdx % count($propertyPhotoPool)] }}" alt=""
+                                onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                class="h-5 w-5 rounded-full border border-brass-light/50 object-cover">
+                            <span>{{ $cleanTerm($mItem) }}</span>
+                        </span>
+                    @endforeach
+                </div>
+            @endfor
+        </div>
+    </div>
+
+    {{-- ===================================================================== --}}
+
+    {{-- 4 Dynamic Count-Up Glass KPI Cards --}}
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative z-10 mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($cmsStats as $stIdx => $st)
+                @php
+                    $palette = $accentMap[$st['accent'] ?? 'emerald'] ?? $accentMap['emerald'];
+                    $statImg = $st['image'] ?? $sectionVisuals['stats'][$stIdx % count($sectionVisuals['stats'])];
+                @endphp
+                <div class="glass-card-dark hcn-ultra-card group relative overflow-hidden rounded-2xl p-4">
+                    <img src="{{ $statImg }}" alt=""
+                        onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                        class="hcn-img-zoom pointer-events-none absolute inset-0 h-full w-full object-cover"
+                        style="opacity: 0.14;">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-br {{ $palette['glow'] }}">
+                    </div>
+
+                    <div class="relative flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <img src="{{ $statImg }}" alt=""
+                                class="h-10 w-10 shrink-0 rounded-xl border border-white/20 object-cover shadow-md">
+                            <span class="font-serif text-3xl font-bold text-white"
+                                data-counter="{{ $st['value'] ?? 0 }}" data-decimals="{{ $st['decimals'] ?? 0 }}"
+                                data-suffix="{{ $st['suffix'] ?? '' }}">
+                                {{ $st['value'] ?? 0 }}{{ $st['suffix'] ?? '' }}
+                            </span>
+                        </div>
+                        <span
+                            class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase {{ $palette['badge'] }}">Live</span>
+                    </div>
+                    <p class="relative mt-2 text-xs font-semibold text-alabaster">
+                        {{ $cleanTerm($st['label'] ?? '') }}</p>
+                    <p class="relative text-[11px] text-alabaster/70">{{ $cleanTerm($st['note'] ?? '') }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+
+    {{-- ===================================================================== --}}
+    {{-- 3. BOOKINGHAI KOLKATA PROPERTY PORTFOLIO                              --}}
+    {{-- ===================================================================== --}}
+    <section id="kolkata-properties" class="hcn-section-spacing">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="hcn-section-head flex flex-wrap items-end justify-between gap-6">
+                <div>
+                    <div class="bh-brand-chip mb-2">
+                        <span class="bh-mini-icon-disc">
+                            <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                        </span>
+                        <span>BookingHai Architectural Collection</span>
+                    </div>
+                    <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-5xl">
+                        Curated Properties in <span class="gradient-text-vivid">Kolkata</span>
+                    </h2>
+                    <p class="mt-2 max-w-2xl text-sm text-charcoal/75">
+                        Reserve directly with BookingHai across quiet family medical suites, high-speed Salt Lake Sector
+                        V hostel pods, and South Kolkata colonial residences.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    @foreach ([
+        'all' => 'All Properties',
+        'guest_house' => 'Guest Houses',
+        'hostel' => 'Urban Hostels',
+        'hotel' => 'Boutique Hotels',
+    ] as $fKey => $fLabel)
+                        <button type="button" wire:click="$set('collectionFilter', '{{ $fKey }}')"
+                            class="rounded-full px-4 py-2 text-xs font-semibold transition duration-300 {{ $collectionFilter === $fKey ? 'btn-aurora text-white shadow-md scale-105' : 'border border-sandstone bg-white/90 text-charcoal hover:border-aurora-indigo' }}">
+                            {{ $fLabel }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+                @foreach ($properties as $prop)
+                    @php
+                        $propLogo = $prop->displayLogoUrl() ?: $bhLogoIcon;
+                        $propGallery = $prop->allGalleryImages();
+                    @endphp
+                    <article x-data="{ activeImg: 0, photos: @js(array_slice($propGallery, 0, 5)) }" data-tilt
+                        class="glass-card spotlight-card hcn-ultra-card group flex flex-col overflow-hidden rounded-3xl">
+                        <div class="relative h-60 overflow-hidden bg-obsidian">
+                            <img :src="photos[activeImg]"
+                                src="{{ $propGallery[0] ?? '/images/hospitality/hero-sanctuary.svg' }}"
+                                alt="{{ $cleanTerm($prop->name) }}"
+                                onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                class="hcn-img-zoom h-full w-full object-cover">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-midnight/90 via-transparent to-transparent">
+                            </div>
+
+                            <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                                <span
+                                    class="rounded-full bg-midnight/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brass-light backdrop-blur-md">
+                                    {{ $prop->type->label() }}
+                                </span>
+                                <span
+                                    class="rounded-full bg-aurora-emerald/90 px-3 py-1 text-[10px] font-bold text-white shadow-xs">
+                                    {{ $prop->live_available_units }} Open Now
+                                </span>
+                                @if (count($propGallery) > 1)
+                                    <span
+                                        class="rounded-full bg-midnight/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-alabaster backdrop-blur-md">
+                                        📷 {{ count($propGallery) }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <img src="{{ $propLogo }}" alt="BookingHai Verified Property"
+                                onerror="this.onerror=null;this.src='{{ $bhLogoIcon }}';"
+                                class="absolute top-4 right-4 h-10 w-10 rounded-xl border border-white/40 bg-white p-1.5 object-contain shadow-lg transition duration-300 group-hover:scale-110">
+
+                            <div class="absolute bottom-4 left-4 right-4 text-white">
+                                <p class="text-[11px] font-semibold uppercase tracking-widest text-brass-light">
+                                    {{ $prop->area }}, {{ $prop->city }}
+                                </p>
+                                <h3 class="font-serif text-2xl font-bold">{{ $prop->name }}</h3>
+                            </div>
+                        </div>
+
+                        @if (count($propGallery) > 1)
+                            <div class="flex items-center gap-2 border-b border-sandstone/60 bg-linen/80 px-4 py-2">
+                                @foreach (array_slice($propGallery, 0, 5) as $gIdx => $gThumb)
+                                    <button type="button" @mouseenter="activeImg = {{ $gIdx }}"
+                                        @click="activeImg = {{ $gIdx }}"
+                                        :class="activeImg === {{ $gIdx }} ?
+                                            'ring-2 ring-aurora-indigo opacity-100 scale-105' :
+                                            'opacity-65 hover:opacity-100'"
+                                        style="width: 44px; height: 30px;"
+                                        class="overflow-hidden rounded-lg transition">
+                                        <img src="{{ $gThumb }}" alt=""
+                                            class="h-full w-full object-cover">
+                                    </button>
+                                @endforeach
+                                <span
+                                    class="ml-auto text-[10px] font-semibold uppercase tracking-wider text-charcoal/55">BookingHai
+                                    Verified</span>
+                            </div>
+                        @endif
+
+                        <div class="relative z-10 flex flex-1 flex-col justify-between p-6">
+                            <div>
+                                <p class="text-sm leading-relaxed text-charcoal/80">
+                                    {{ $cleanTerm($prop->short_summary) }}</p>
+                                <div class="mt-4 flex flex-wrap gap-1.5">
+                                    @foreach ($prop->amenities->take(4) as $am)
+                                        <span
+                                            class="rounded-full border border-sandstone bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-obsidian">
+                                            {{ $am->name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <div class="mt-6 flex items-center justify-between border-t border-sandstone/70 pt-4">
+                                <div>
+                                    <span
+                                        class="block text-[10px] uppercase tracking-wider text-charcoal/60">BookingHai
+                                        Direct From</span>
+                                    <span
+                                        class="font-serif text-2xl font-bold text-obsidian">&#8377;{{ number_format((float) $prop->starting_rate) }}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <a href="{{ route('properties.show', $prop->slug) }}" wire:navigate
+                                        class="rounded-xl border border-sandstone bg-white px-3.5 py-2 text-xs font-semibold text-obsidian transition hover:border-aurora-indigo hover:text-aurora-indigo">
+                                        Explore
+                                    </a>
+                                    <a href="{{ route('book', ['property' => $prop->slug]) }}" wire:navigate
+                                        class="btn-aurora bh-btn-shine rounded-xl px-4 py-2 text-xs font-semibold text-white">
+                                        Reserve
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- 2B. KOLKATA CITY & NEARBY TOURIST PLACES SHOWCASE                   --}}
+    {{-- ===================================================================== --}}
+    <section id="kolkata-destinations" class="hcn-section-spacing" x-data="{ destTab: 'all' }">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="hcn-section-head flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <div class="bh-brand-chip mb-2">
+                        <span class="bh-mini-icon-disc">
+                            <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                        </span>
+                        <span>Explore Kolkata &amp; Nearby Escapes</span>
+                    </div>
+                    <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-4xl">
+                        Iconic <span class="gradient-text-vivid">Kolkata Landmarks</span> &amp; Nearby Places
+                    </h2>
+                    <p class="mt-1.5 max-w-2xl text-sm text-charcoal/75">
+                        Stay minutes from Kolkata&rsquo;s heritage boulevards, Hooghly riverfronts, and New Town hubs,
+                        or
+                        use our suites as your base for classic Bengal day trips.
+                    </p>
+                </div>
+
+                {{-- Interactive Filter Pills --}}
+                <div
+                    class="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-sandstone bg-white/90 p-1.5 shadow-xs">
+                    <button type="button" @click="destTab = 'all'"
+                        :class="destTab === 'all' ? 'bg-obsidian text-white shadow-sm' :
+                            'text-charcoal/75 hover:text-obsidian'"
+                        class="rounded-full px-4 py-1.5 text-xs font-bold transition">
+                        All Places (9)
+                    </button>
+                    <button type="button" @click="destTab = 'city'"
+                        :class="destTab === 'city' ? 'bg-obsidian text-white shadow-sm' :
+                            'text-charcoal/75 hover:text-obsidian'"
+                        class="rounded-full px-4 py-1.5 text-xs font-bold transition">
+                        Kolkata City
+                    </button>
+                    <button type="button" @click="destTab = 'nearby'"
+                        :class="destTab === 'nearby' ? 'bg-obsidian text-white shadow-sm' :
+                            'text-charcoal/75 hover:text-obsidian'"
+                        class="rounded-full px-4 py-1.5 text-xs font-bold transition">
+                        Nearby Getaways
+                    </button>
+                </div>
+            </div>
+
+            @php
+                $kolkataDestinations = [
+                    [
+                        'img' => '/images/kolkata/victoria-memorial.jpg',
+                        'category' => 'city',
+                        'featured' => true,
+                        'badge' => 'Maidan · Central Kolkata',
+                        'distance' => '15 min from Ballygunge',
+                        'title' => 'Victoria Memorial Hall',
+                        'sub' =>
+                            'White Makrana marble dome, lush Maidan lawns & evening sound-and-light heritage walks.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/howrah-bridge.jpg',
+                        'category' => 'city',
+                        'featured' => true,
+                        'badge' => 'Hooghly River · Gateway',
+                        'distance' => '25 min via AJC Bose Rd',
+                        'title' => 'Howrah Bridge (Rabindra Setu)',
+                        'sub' =>
+                            'Kolkata’s iconic illuminated cantilever span over the Hooghly beside Mullik Ghat flower market.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/princep-ghat.png',
+                        'category' => 'city',
+                        'featured' => false,
+                        'badge' => 'Strand Road · Riverfront',
+                        'distance' => '20 min from Ballygunge',
+                        'title' => 'Princep Ghat & Vidyasagar Setu',
+                        'sub' =>
+                            'Palladian colonnade, sunset boat rides & riverside promenade beneath the cable-stayed bridge.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/biswa-bangla-ecopark.png',
+                        'category' => 'city',
+                        'featured' => false,
+                        'badge' => 'New Town · Near Salt Lake',
+                        'distance' => '10 min from Sector V',
+                        'title' => 'Biswa Bangla Gate & Eco Park',
+                        'sub' => 'Modern Kolkata’s illuminated sky-ring landmark & 480-acre lakeside urban park.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/dakshineswar-temple.jpg',
+                        'category' => 'city',
+                        'featured' => false,
+                        'badge' => 'North Kolkata · Hooghly Bank',
+                        'distance' => 'Metro & Ferry Linked',
+                        'title' => 'Dakshineswar Kali Temple',
+                        'sub' =>
+                            '19th-century Navaratna riverside temple complex overlooking the serene northern ghats.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/st-pauls-cathedral.jpg',
+                        'category' => 'city',
+                        'featured' => false,
+                        'badge' => 'Cathedral Road · Maidan',
+                        'distance' => '12 min from Ballygunge',
+                        'title' => "St. Paul's Cathedral",
+                        'sub' =>
+                            'Indo-Gothic white spire, stained glass & tranquil heritage avenue next to Birla Planetarium.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/belur-math.jpg',
+                        'category' => 'nearby',
+                        'featured' => false,
+                        'badge' => 'Howrah · Across Hooghly',
+                        'distance' => '18 km · River Ferry',
+                        'title' => 'Belur Math',
+                        'sub' =>
+                            'Peaceful riverside headquarters of Ramakrishna Mission blending temple, church & mosque motifs.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/shantiniketan.jpg',
+                        'category' => 'nearby',
+                        'featured' => false,
+                        'badge' => 'Bolpur · Heritage Escape',
+                        'distance' => '2.5 hrs · Weekend Trip',
+                        'title' => 'Shantiniketan (Tagore’s Abode)',
+                        'sub' =>
+                            'UNESCO-listed university town of open-air classrooms, red-soil trails & Baul folk music.',
+                    ],
+                    [
+                        'img' => '/images/kolkata/sundarbans.jpg',
+                        'category' => 'nearby',
+                        'featured' => false,
+                        'badge' => 'South 24 Parganas · Delta',
+                        'distance' => '3 hrs · Nature Escape',
+                        'title' => 'Sundarbans Mangrove Delta',
+                        'sub' =>
+                            'World’s largest tidal mangrove forest, misty river creeks & Bengal wildlife boat safaris.',
+                    ],
+                ];
+            @endphp
+
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($kolkataDestinations as $dIdx => $dest)
+                    <div x-show="destTab === 'all' || destTab === '{{ $dest['category'] }}'"
+                        x-transition:enter="transition ease-out duration-300"
+                        x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                        class="{{ $dest['featured'] ? 'sm:col-span-2 lg:col-span-1' : '' }}">
+                        <a href="#kolkata-properties"
+                            class="glass-card hcn-ultra-card group block overflow-hidden rounded-3xl">
+                            <div class="relative h-64 overflow-hidden bg-obsidian">
+                                <img src="{{ $dest['img'] }}" alt="{{ $dest['title'] }}" loading="lazy"
+                                    class="hcn-img-zoom h-full w-full object-cover">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-midnight/95 via-midnight/30 to-transparent">
+                                </div>
+                                <span
+                                    class="absolute top-3.5 left-3.5 rounded-full border border-white/25 bg-midnight/75 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brass-light backdrop-blur-md">
+                                    {{ $dest['badge'] }}
+                                </span>
+                                <span
+                                    class="absolute top-3.5 right-3.5 rounded-full border border-emerald-400/35 bg-midnight/80 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
+                                    {{ $dest['distance'] }}
+                                </span>
+                                <div
+                                    class="absolute inset-x-4 bottom-4 text-white transition duration-300 group-hover:-translate-y-1">
+                                    <h3 class="font-serif text-xl font-bold leading-snug">{{ $dest['title'] }}</h3>
+                                    <p class="mt-1 text-xs leading-relaxed text-alabaster/85">{{ $dest['sub'] }}</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+
+    {{-- ===================================================================== --}}
+    {{-- 4. BOOKINGHAI INTERACTIVE ROOM & POD STUDIO                           --}}
+    {{-- ===================================================================== --}}
+    {{-- @if ($activeShowcase)
+        <section class="aurora-dark-section relative overflow-hidden py-20 text-alabaster">
+            <div
+                class="aurora-orb pointer-events-none absolute -top-20 right-10 h-72 w-72 rounded-full bg-aurora-violet/30 blur-3xl">
+            </div>
+            <div
+                class="aurora-orb-slow pointer-events-none absolute -bottom-20 left-10 h-72 w-72 rounded-full bg-aurora-teal/25 blur-3xl">
+            </div>
+
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="hcn-section-head flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <div class="bh-brand-chip-dark mb-2">
+                            <span class="bh-mini-icon-disc">
+                                <img src="{{ $bhLogoIcon }}" alt="BookingHai"
+                                    class="h-full w-full object-contain">
+                            </span>
+                            <span class="text-brass-light">BookingHai Room &amp; Pod Studio</span>
+                        </div>
+                        <h2 class="mt-1 font-serif text-3xl font-bold text-white sm:text-5xl">Inspect Private Suites
+                            &amp; Capsule Pods</h2>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" wire:click="prevShowcase({{ $showcaseCount }})"
+                            class="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/20">
+                            &larr; Prev
+                        </button>
+                        <span
+                            class="font-mono text-xs text-brass-light">{{ ($activeShowcaseIndex % $showcaseCount) + 1 }}
+                            / {{ $showcaseCount }}</span>
+                        <button type="button" wire:click="nextShowcase({{ $showcaseCount }})"
+                            class="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/20">
+                            Next &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    class="glass-card-dark hcn-conic-frame hcn-ultra-card grid overflow-hidden rounded-3xl shadow-2xl lg:grid-cols-12">
+                    <div class="relative h-80 bg-obsidian lg:col-span-6 lg:h-auto" style="min-height: 370px;">
+                        <img src="{{ $activeShowcasePhoto }}" alt="{{ $activeShowcase->name }}"
+                            onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                            class="hcn-kenburns h-full w-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-midnight/90 via-transparent to-midnight/30">
+                        </div>
+
+                        <span
+                            class="absolute top-4 left-4 rounded-full bg-midnight/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-aurora-emerald backdrop-blur-md">
+                            {{ $activeShowcase->isBedInventory() ? 'Per-Bed Capsule Pod' : 'Whole Private Room / Suite' }}
+                        </span>
+
+                        <span class="bh-wordmark-badge absolute top-4 right-4">
+                            <img src="{{ $bhLogoFull }}" alt="BookingHai"
+                                style="height: 18px; width: auto; object-fit: contain;">
+                        </span>
+
+                        @if (count($showcaseGallery) > 1)
+                            <div
+                                class="hcn-inner-scroll absolute bottom-4 left-4 right-4 flex items-center gap-2 overflow-x-auto pb-1">
+                                @foreach (array_slice($showcaseGallery, 0, 5) as $sgIdx => $sgImg)
+                                    <button type="button" wire:click="setShowcaseImage({{ $sgIdx }})"
+                                        style="width: 58px; height: 42px;"
+                                        class="shrink-0 overflow-hidden rounded-xl border transition {{ $activeShowcaseImageIndex % count($showcaseGallery) === $sgIdx ? 'border-brass-light ring-2 ring-brass-light opacity-100 scale-105' : 'border-white/25 opacity-70 hover:opacity-100' }}">
+                                        <img src="{{ $sgImg }}" alt="Room angle {{ $sgIdx + 1 }}"
+                                            class="h-full w-full object-cover">
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="relative z-10 flex flex-col justify-between p-8 lg:col-span-6">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-widest text-brass-light">
+                                {{ $cleanTerm($activeShowcase->property->name) }} &middot;
+                                {{ $activeShowcase->property->area }}
+                            </p>
+                            <h3 class="mt-2 font-serif text-3xl font-bold text-white">
+                                {{ $cleanTerm($activeShowcase->name) }}</h3>
+                            <p class="mt-3 text-sm leading-relaxed text-alabaster/80">
+                                {{ $cleanTerm($activeShowcase->short_description ?: $activeShowcase->description) }}
+                            </p>
+
+                            <div class="mt-5 grid grid-cols-3 gap-3 text-xs">
+                                <div class="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+                                    <span class="block text-[10px] text-alabaster/60">BookingHai Tariff</span>
+                                    <strong
+                                        class="font-mono text-base text-brass-light">&#8377;{{ number_format((float) $activeShowcase->base_rate) }}</strong>
+                                </div>
+                                <div class="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+                                    <span class="block text-[10px] text-alabaster/60">Max Occupancy</span>
+                                    <strong
+                                        class="font-mono text-base text-white">{{ $activeShowcase->max_occupancy }}
+                                        Guest(s)</strong>
+                                </div>
+                                <div class="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+                                    <span class="block text-[10px] text-alabaster/60">Wing Policy</span>
+                                    <strong
+                                        class="text-sm text-aurora-emerald">{{ ucfirst(str_replace('_', ' ', $activeShowcase->dorm_gender_policy ?? 'any')) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+                            <div class="flex flex-wrap gap-2">
+                                @foreach ($featuredCategories->values() as $sIdx => $catOption)
+                                    @php
+                                        $catThumb =
+                                            $catOption->images_json[0] ??
+                                            ($catOption->property->hero_image ??
+                                                '/images/hospitality/hero-sanctuary.svg');
+                                    @endphp
+                                    <button type="button" wire:click="setShowcase({{ $sIdx }})"
+                                        class="h-9 w-9 overflow-hidden rounded-full border transition-all {{ $activeShowcaseIndex % $showcaseCount === $sIdx ? 'border-brass-light ring-2 ring-aurora-emerald opacity-100 scale-110' : 'border-white/25 opacity-65 hover:opacity-100' }}"
+                                        title="{{ $catOption->name }}">
+                                        <img src="{{ $catThumb }}" alt="{{ $catOption->name }}"
+                                            class="h-full w-full object-cover">
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            <div class="flex gap-2">
+                                <a href="{{ route('rooms.show', [$activeShowcase->property->slug, $activeShowcase->slug]) }}"
+                                    wire:navigate
+                                    class="rounded-xl border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
+                                    Inspect Details
+                                </a>
+                                <a href="{{ route('book', ['property' => $activeShowcase->property->slug, 'room_type' => $activeShowcase->slug]) }}"
+                                    wire:navigate
+                                    class="btn-aurora-gold bh-btn-shine rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider">
+                                    Hold on BookingHai &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif --}}
+
+    {{-- ===================================================================== --}}
+    {{-- 5. SUITES VS. CAPSULE PODS COMPARISON MATRIX                          --}}
+    {{-- ===================================================================== --}}
+    {{-- <section class="hcn-section-spacing">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="glass-card hcn-ultra-card rounded-3xl p-6 sm:p-8">
+                <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-aurora-emerald">BookingHai
+                            Transparent Architecture</p>
+                        <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian">Private Suites vs. Hostel Capsule
+                            Pods</h2>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="bh-wordmark-badge">
+                            <img src="{{ $bhLogoFull }}" alt="BookingHai"
+                                style="height: 18px; width: auto; object-fit: contain;">
+                        </span>
+                        <span
+                            class="rounded-full border border-aurora-indigo/25 bg-aurora-indigo/10 px-3 py-1.5 text-xs font-semibold text-aurora-indigo">
+                            SAC 996311 GST Ledger
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-6 grid gap-4 sm:grid-cols-2">
+                    <div class="group relative h-44 overflow-hidden rounded-2xl border border-sandstone bg-obsidian">
+                        <img src="/images/kolkata/princep-ghat.png" alt="Mukundapur & Ballygunge Suites"
+                            onerror="this.onerror=null;this.src='/images/hospitality/mukundapur-suite.svg';"
+                            class="hcn-img-zoom h-full w-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/30 to-transparent">
+                        </div>
+                        <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+                            <div>
+                                <span
+                                    class="rounded-full bg-aurora-emerald/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-200 backdrop-blur-md">Whole-Unit
+                                    Privacy</span>
+                                <h3 class="mt-1 font-serif text-xl font-bold">Mukundapur &amp; Ballygunge Suites</h3>
+                            </div>
+                            <span class="font-mono text-xs text-brass-light">En-Suite Bath</span>
+                        </div>
+                    </div>
+
+                    <div class="group relative h-44 overflow-hidden rounded-2xl border border-sandstone bg-obsidian">
+                        <img src="/images/kolkata/biswa-bangla-ecopark.png" alt="Salt Lake Capsule Pods"
+                            onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                            class="hcn-img-zoom h-full w-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/30 to-transparent">
+                        </div>
+                        <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+                            <div>
+                                <span
+                                    class="rounded-full bg-aurora-indigo/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-200 backdrop-blur-md">Smart
+                                    Solo Acoustic Berth</span>
+                                <h3 class="mt-1 font-serif text-xl font-bold">Salt Lake Capsule Pods</h3>
+                            </div>
+                            <span class="font-mono text-xs text-brass-light">RFID Locker &amp; 300 Mbps</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hcn-inner-scroll overflow-x-auto">
+                    <table class="min-w-full divide-y divide-sandstone text-left text-xs" data-page-size="5"
+                        data-pager-key="home-comparison-tbl">
+                        <thead class="bg-linen/80 text-[11px] uppercase tracking-wider text-charcoal/80">
+                            <tr>
+                                <th class="px-4 py-3 font-bold">BookingHai Standard</th>
+                                <th class="px-4 py-3 font-bold text-aurora-emerald">Mukundapur &amp; Ballygunge Suites
+                                </th>
+                                <th class="px-4 py-3 font-bold text-aurora-indigo">Salt Lake Capsule Pods</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sandstone/70 bg-white/75">
+                            @foreach ($cmsCraft['comparison_rows'] ?? [] as $cRow)
+                                <tr class="transition hover:bg-aurora-indigo/5">
+                                    <td class="px-4 py-3.5 font-semibold text-obsidian">
+                                        {{ $cleanTerm($cRow['feature'] ?? '') }}</td>
+                                    <td class="px-4 py-3.5 text-charcoal/85">
+                                        {{ $cleanTerm($cRow['private_suites'] ?? '') }}</td>
+                                    <td class="px-4 py-3.5 text-charcoal/85">
+                                        {{ $cleanTerm($cRow['capsule_pods'] ?? '') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section> --}}
+
+    {{-- ===================================================================== --}}
+    {{-- 6. SIX SIGNATURE PILLARS OF BOOKINGHAI LIVING                         --}}
+    {{-- ===================================================================== --}}
+    <section class="hcn-section-spacing">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="hcn-section-head text-center">
+                <div class="bh-brand-chip mx-auto mb-2.5">
+                    <span class="bh-mini-icon-disc">
+                        <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
+                    </span>
+                    <span>Why Discerning Guests Choose BookingHai</span>
+                </div>
+                <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-5xl">
+                    Six Signature Pillars of <span class="gradient-text-vivid">Property Living</span>
+                </h2>
+            </div>
+
+            @php
+                $pillarPhotoMap = [
+                    '/images/pillars/pillar-1-suite.jpg',
+                    '/images/pillars/pillar-2-capsule.jpg',
+                    '/images/pillars/pillar-3-dining.jpg',
+                    '/images/pillars/pillar-4-hygiene.jpg',
+                    '/images/pillars/pillar-5-corporate.jpg',
+                    '/images/pillars/pillar-6-security.jpg',
+                ];
+            @endphp
+
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                @foreach ($cmsPillars as $pIdx => $pillar)
+                    @php
+                        $palette = $accentMap[$pillar['accent'] ?? 'emerald'] ?? $accentMap['emerald'];
+                        $pillarImg =
+                            $pillar['image'] ?? ($pillarPhotoMap[$pIdx % count($pillarPhotoMap)] ?? ($sectionVisuals['pillars'][$pIdx % count($sectionVisuals['pillars'])] ?? '/images/hospitality/hero-sanctuary.svg'));
+                    @endphp
+                    <div
+                        class="glass-card spotlight-card hcn-ultra-card group {{ $palette['border'] }} flex flex-col overflow-hidden rounded-3xl">
+                        <div class="relative h-48 overflow-hidden bg-obsidian">
+                            <img src="{{ $pillarImg }}" alt="{{ $cleanTerm($pillar['title'] ?? 'Pillar') }}"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                class="hcn-img-zoom h-full w-full object-cover">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-midnight/85 via-midnight/25 to-transparent">
+                            </div>
+                            <div class="absolute inset-x-4 top-3.5 flex items-center justify-between">
+                                <span
+                                    class="rounded-xl bg-midnight/80 px-2.5 py-1 font-mono text-xs font-bold text-white backdrop-blur-md">
+                                    {{ $pillar['number'] ?? sprintf('%02d', $pIdx + 1) }}
+                                </span>
+                                <span
+                                    class="rounded-full border bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider {{ $palette['badge'] }}">
+                                    {{ $cleanTerm($pillar['tag'] ?? '') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="relative z-10 flex-1 p-6">
+                            <h3
+                                class="font-serif text-xl font-bold text-obsidian transition group-hover:text-aurora-indigo">
+                                {{ $cleanTerm($pillar['title'] ?? '') }}
+                            </h3>
+                            <p class="mt-2 text-xs leading-relaxed text-charcoal/80">
+                                {{ $cleanTerm($pillar['description'] ?? '') }}
+                            </p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ===================================================================== --}}
+    {{-- 7. CURATED KOLKATA EXPERIENCES WITH BOOKINGHAI                        --}}
+    {{-- ===================================================================== --}}
+    {{-- <section class="hcn-section-spacing">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="hcn-section-head flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-aurora-rose">Crafted Around Your
+                        Purpose</p>
+                    <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-4xl">Four Ways to Experience
+                        Kolkata with BookingHai</h2>
+                </div>
+                <a href="{{ route('about') }}" wire:navigate
+                    class="text-xs font-bold uppercase tracking-wider text-aurora-indigo hover:underline">
+                    Read Our Full BookingHai Story &rarr;
+                </a>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                @foreach ($cmsExperiences as $eIdx => $exp)
+                    @php
+                        $palette = $accentMap[$exp['accent'] ?? 'emerald'] ?? $accentMap['emerald'];
+                        $expImg =
+                            $exp['image'] ??
+                            ($propertyPhotoPool[$eIdx % count($propertyPhotoPool)] ??
+                                $sectionVisuals['experiences'][$eIdx % count($sectionVisuals['experiences'])]);
+                    @endphp
+                    <div
+                        class="glass-card hcn-ultra-card hcn-exp-card group {{ $palette['border'] }} relative overflow-hidden rounded-3xl">
+                        <div class="hcn-exp-media">
+                            <img src="{{ $expImg }}" alt="{{ $cleanTerm($exp['title'] ?? 'Experience') }}"
+                                onerror="this.onerror=null;this.src='/images/hospitality/kolkata-heritage-lounge.svg';"
+                                class="hcn-img-zoom h-full w-full object-cover">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-midnight/75 via-transparent to-transparent">
+                            </div>
+                            <span
+                                class="absolute bottom-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 p-1 shadow-md">
+                                <img src="{{ $bhLogoIcon }}" alt="BookingHai"
+                                    class="h-full w-full object-contain">
+                            </span>
+                        </div>
+
+                        <div class="relative z-10 flex flex-col justify-between p-6">
+                            <div
+                                class="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-gradient-to-br {{ $palette['glow'] }}">
+                            </div>
+                            <div class="relative">
+                                <span
+                                    class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider {{ $palette['badge'] }}">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $palette['dot'] }}"></span>
+                                    {{ $cleanTerm($exp['tag'] ?? '') }}
+                                </span>
+                                <h3 class="mt-3 font-serif text-2xl font-bold text-obsidian">
+                                    {{ $cleanTerm($exp['title'] ?? '') }}</h3>
+                                <p class="mt-2 text-sm leading-relaxed text-charcoal/80">
+                                    {{ $cleanTerm($exp['description'] ?? '') }}</p>
+                            </div>
+
+                            <div
+                                class="relative mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-sandstone/70 pt-4">
+                                <span
+                                    class="font-mono text-xs font-semibold text-aurora-emerald">{{ $cleanTerm($exp['highlight'] ?? '') }}</span>
+                                <a href="{{ url($exp['cta_url'] ?? '/properties') }}" wire:navigate
+                                    class="inline-flex items-center gap-1 text-xs font-bold text-obsidian transition group-hover:translate-x-1 hover:text-aurora-indigo">
+                                    <span>{{ $cleanTerm($exp['cta_label'] ?? 'Explore') }}</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section> --}}
+
+    {{-- ===================================================================== --}}
+    {{-- 8. 4-STEP BOOKINGHAI OPERATIONAL CRAFT TIMELINE                       --}}
+    {{-- ===================================================================== --}}
+    <section class="hcn-section-spacing">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="glass-card rounded-3xl p-8 sm:p-10">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div class="max-w-2xl">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-aurora-indigo">
+                            {{ $cleanTerm($cmsCraft['eyebrow'] ?? null, 'BookingHai Operational Craftsmanship') }}
+                        </p>
+                        <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-4xl">
+                            {{ $cleanTerm($cmsCraft['heading'] ?? null, 'How Every BookingHai Stay Unfolds Without Friction') }}
+                        </h2>
+                        <p class="mt-2 text-sm text-charcoal/75">{{ $cleanTerm($cmsCraft['subtitle'] ?? '') }}</p>
+                    </div>
+                    <div class="bh-wordmark-badge">
+                        <img src="{{ $bhLogoFull }}" alt="BookingHai"
+                            style="height: 24px; width: auto; object-fit: contain;">
+                    </div>
+                </div>
+
+                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($cmsCraft['steps'] ?? [] as $stIdx => $stItem)
+                        @php
+                            $stepImg =
+                                $stItem['image'] ??
+                                $sectionVisuals['craft_steps'][$stIdx % count($sectionVisuals['craft_steps'])];
+                        @endphp
+                        <div
+                            class="hcn-ultra-card group overflow-hidden rounded-2xl border border-sandstone bg-white/90">
+                            <div class="relative h-32 overflow-hidden bg-obsidian">
+                                <img src="{{ $stepImg }}" alt="{{ $cleanTerm($stItem['title'] ?? 'Step') }}"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/concierge-welcome.svg';"
+                                    class="hcn-img-zoom h-full w-full object-cover">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-midnight/80 via-midnight/20 to-transparent">
+                                </div>
+                                <span
+                                    class="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-aurora-emerald to-aurora-indigo font-mono text-xs font-bold text-white shadow-md">
+                                    {{ $stItem['step'] ?? sprintf('%02d', $stIdx + 1) }}
+                                </span>
+                            </div>
+                            <div class="relative z-10 p-5">
+                                <h3 class="font-serif text-lg font-bold text-obsidian">
+                                    {{ $cleanTerm($stItem['title'] ?? '') }}</h3>
+                                <p class="mt-1.5 text-xs leading-relaxed text-charcoal/75">
+                                    {{ $cleanTerm($stItem['detail'] ?? '') }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ===================================================================== --}}
+    {{-- 9. VERIFIED BOOKINGHAI GUEST REVIEWS                                  --}}
+    {{-- ===================================================================== --}}
+    @if ($reviews->isNotEmpty())
+        <section class="hcn-section-spacing">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="hcn-section-head flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <div class="bh-brand-chip mb-2">
+                            <span class="bh-mini-icon-disc">
+                                <img src="{{ $bhLogoIcon }}" alt="BookingHai"
+                                    class="h-full w-full object-contain">
+                            </span>
+                            <span>BookingHai Verified Resident Reviews</span>
+                        </div>
+                        <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-4xl">Voices Across Our
+                            Properties</h2>
+                    </div>
+                    <span class="font-mono text-xs text-charcoal/70">{{ $reviews->count() }} Published Guest
+                        Stories</span>
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-3">
+                    @foreach ($reviews as $rvIdx => $rv)
+                        @php
+                            $rvPropImg =
+                                $rv->property?->hero_image ??
+                                ($rv->property?->gallery_json[0] ??
+                                    (null ?? $propertyPhotoPool[$rvIdx % count($propertyPhotoPool)]));
+                        @endphp
+                        <div
+                            class="glass-card hcn-ultra-card group flex flex-col justify-between overflow-hidden rounded-3xl">
+                            <div class="relative h-28 overflow-hidden bg-obsidian">
+                                <img src="{{ $rvPropImg }}"
+                                    alt="{{ $cleanTerm($rv->property?->name ?? 'BookingHai Property') }}"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                    class="hcn-img-zoom h-full w-full object-cover opacity-85">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/35 to-transparent">
+                                </div>
+                                <div class="absolute inset-x-5 bottom-3 flex items-center justify-between text-xs">
+                                    <span
+                                        class="font-mono font-bold text-brass-light">{{ str_repeat('★', (int) $rv->rating) }}</span>
+                                    <span
+                                        class="rounded-full bg-aurora-emerald/25 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200 backdrop-blur-md">
+                                        {{ $rv->property?->area ?? 'Kolkata' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 flex flex-1 flex-col justify-between p-6">
+                                <div>
+                                    @if ($rv->title)
+                                        <h3 class="font-serif text-lg font-bold text-obsidian">
+                                            {{ $cleanTerm($rv->title) }}</h3>
+                                    @endif
+                                    <p class="mt-2 text-xs leading-relaxed text-charcoal/80">
+                                        &ldquo;{{ $cleanTerm($rv->comment) }}&rdquo;</p>
+                                    @if ($rv->management_reply)
+                                        <div
+                                            class="mt-3 rounded-xl border border-aurora-indigo/20 bg-aurora-indigo/5 p-2.5 text-[11px] text-charcoal/80">
+                                            <strong class="text-aurora-indigo">BookingHai Host Desk:</strong>
+                                            {{ $cleanTerm($rv->management_reply) }}
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div
+                                    class="mt-4 flex items-center justify-between border-t border-sandstone/70 pt-3.5 text-xs">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-obsidian font-serif text-sm font-bold text-brass-light">
+                                            {{ mb_strtoupper(mb_substr($rv->reviewer_name ?: 'G', 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-obsidian">{{ $rv->reviewer_name }}</p>
+                                            <p class="text-[11px] text-charcoal/60">
+                                                {{ $rv->reviewer_origin ?: 'Direct Guest' }} &middot;
+                                                {{ $rv->stay_category ?: 'Verified Stay' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <img src="{{ $bhLogoIcon }}" alt="BookingHai" title="Verified on BookingHai"
+                                        style="width: 20px; height: 20px; object-fit: contain;" class="opacity-85">
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================================================================== --}}
+    {{-- 9B. GOOGLE MY BUSINESS LIVE REVIEWS                                   --}}
+    {{-- ===================================================================== --}}
+    @if (!empty($gmbShowcase['enabled']) && count($gmbShowcase['reviews'] ?? []) > 0)
+        @php
+            $gmbSummary = $gmbShowcase['summary'] ?? [];
+            $gmbReviews = $gmbShowcase['reviews'] ?? [];
+        @endphp
+        <section id="google-reviews" class="relative overflow-hidden border-t border-obsidian/5 bg-linen-100 py-20">
+            <div
+                class="aurora-orb pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-emerald-400/10">
+            </div>
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="hcn-section-head flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                    <div>
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">
+                            <span class="gmb-live-pulse h-2 w-2 rounded-full bg-emerald-500"></span>
+                            Google My Business ·
+                            {{ ($gmbSummary['live_mode'] ?? '') === 'live_google_api' ? 'Live Places Sync' : 'Verified Google Feed' }}
+                        </div>
+                        <h2 class="mt-4 font-serif text-3xl text-obsidian sm:text-4xl lg:text-5xl">
+                            Live Google Ratings <span class="gradient-text-vivid">&amp; Verified Reviews</span>
+                        </h2>
+                        <p class="mt-2 max-w-2xl text-sm text-obsidian/65">
+                            Synchronized directly with BookingHai Google Business Profiles across Kolkata properties.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="glass-card flex items-center gap-4 rounded-2xl px-5 py-3 shadow-sm">
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-widest text-obsidian/50">Google
+                                    Rating</div>
+                                <div class="mt-0.5 flex items-baseline gap-1.5">
+                                    <span
+                                        class="font-serif text-3xl font-bold text-obsidian">{{ number_format((float) ($gmbSummary['average_rating'] ?? 4.9), 1) }}</span>
+                                    <span class="text-sm text-amber-500">★★★★★</span>
+                                </div>
+                            </div>
+                            <div class="h-8 w-px bg-obsidian/10"></div>
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-widest text-obsidian/50">Verified
+                                    Feed</div>
+                                <div class="mt-0.5 text-sm font-semibold text-obsidian">
+                                    {{ $gmbSummary['total_reviews'] ?? count($gmbReviews) }} Reviews</div>
+                            </div>
+                        </div>
+                        @if (!empty($gmbSummary['google_write_review_url']))
+                            <a href="{{ $gmbSummary['google_write_review_url'] }}" target="_blank" rel="noopener"
+                                class="rounded-full border border-obsidian/15 bg-white px-5 py-3 text-xs font-semibold uppercase tracking-wider text-obsidian transition hover:border-aurora-indigo/40 hover:text-aurora-indigo">
+                                Review on Google &nearr;
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($gmbReviews as $grev)
+                        <article class="glass-card hcn-ultra-card flex flex-col justify-between rounded-3xl p-6">
+                            <div class="relative z-10">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        @if (!empty($grev['profile_photo_url']))
+                                            <img src="{{ $grev['profile_photo_url'] }}"
+                                                alt="{{ $grev['author_name'] }}"
+                                                class="h-10 w-10 shrink-0 rounded-full border border-sandstone object-cover">
+                                        @else
+                                            <div
+                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-obsidian font-serif text-sm font-bold text-brass-light">
+                                                {{ mb_strtoupper(mb_substr($grev['author_name'] ?? 'G', 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <div>
+                                            <div class="font-semibold text-obsidian">{{ $grev['author_name'] }}</div>
+                                            <div class="text-[11px] font-medium text-obsidian/55">
+                                                {{ $cleanTerm($grev['business_location_name'] ?? '') }}</div>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700">
+                                        {{ $grev['rating'] }}.0 ★
+                                    </span>
+                                </div>
+                                <p class="mt-4 text-sm leading-relaxed text-obsidian/80">
+                                    “{{ $cleanTerm($grev['comment'] ?? '') }}”</p>
+                                @if (!empty($grev['owner_reply']))
+                                    <div
+                                        class="mt-4 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.06] p-3 text-xs text-obsidian/75">
+                                        <span class="font-bold text-emerald-800">BookingHai Host Reply:</span>
+                                        {{ $cleanTerm($grev['owner_reply']) }}
+                                    </div>
+                                @endif
+                            </div>
+                            <div
+                                class="relative z-10 mt-5 flex items-center justify-between border-t border-obsidian/10 pt-3 text-[11px] text-obsidian/55">
+                                <span>{{ $grev['relative_time_description'] ?? 'Recently on Google' }}</span>
+                                @if (!empty($grev['google_maps_uri']))
+                                    <a href="{{ $grev['google_maps_uri'] }}" target="_blank" rel="noopener"
+                                        class="font-semibold text-aurora-indigo hover:underline">
+                                        Maps &nearr;
+                                    </a>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================================================================== --}}
+    {{-- 9C. BOOKINGHAI DINING, KITCHEN & SWIMMING POOL                        --}}
+    {{-- ===================================================================== --}}
+    @if (!empty($diningModuleActive))
+        <section id="dining-activities"
+            class="relative overflow-hidden bg-gradient-to-b from-midnight via-[#0E1729] to-midnight py-20 text-alabaster">
+            <div
+                class="aurora-orb-slow pointer-events-none absolute -left-20 top-12 h-80 w-80 rounded-full bg-brass-500/15">
+            </div>
+            <div
+                class="aurora-orb pointer-events-none absolute -right-24 bottom-8 h-96 w-96 rounded-full bg-emerald-500/15">
+            </div>
+
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="hcn-section-head flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                    <div>
+                        <div class="bh-brand-chip-dark mb-3">
+                            <span class="bh-mini-icon-disc">
+                                <img src="{{ $bhLogoIcon }}" alt="BookingHai"
+                                    class="h-full w-full object-contain">
+                            </span>
+                            <span class="text-brass-300">BookingHai Culinary &amp; Poolside Club</span>
+                        </div>
+                        <h2 class="mt-2 font-serif text-3xl text-white sm:text-5xl">
+                            Dine in Style. <span class="bh-text-shimmer">Order Anywhere on Property.</span>
+                        </h2>
+                        <p class="mt-3 max-w-2xl text-sm text-alabaster/75 sm:text-base">
+                            Reserve a candlelit restaurant table, order artisan Bengali &amp; continental cuisine
+                            straight to your Room, Hostel Pod, or Swimming Pool lounger with BookingHai Folio billing,
+                            or book signature Swimming Pool &amp; Wellness passes.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('experiences', ['tab' => 'food']) }}" wire:navigate
+                            class="btn-aurora bh-btn-shine rounded-full px-6 py-3 text-xs font-bold uppercase tracking-wider text-white">
+                            Order Food &amp; Poolside &rarr;
+                        </a>
+                        <a href="{{ route('experiences', ['tab' => 'tables']) }}" wire:navigate
+                            class="rounded-full border border-white/25 bg-white/5 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/15">
+                            Reserve Dining Table
+                        </a>
+                        <a href="{{ route('experiences', ['tab' => 'activities']) }}" wire:navigate
+                            class="rounded-full border border-brass-400/40 bg-brass-500/15 px-6 py-3 text-xs font-bold uppercase tracking-wider text-brass-200 transition hover:bg-brass-500/25">
+                            Book Swimming Pool
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid gap-8 lg:grid-cols-12">
+                    <div class="lg:col-span-7">
+                        <div class="mb-4 flex items-center justify-between">
+                            <h3 class="font-serif text-2xl text-white">Signature Kitchen &amp; Hostel Plates</h3>
+                            <a href="{{ route('experiences', ['tab' => 'food']) }}" wire:navigate
+                                class="text-xs font-semibold uppercase tracking-wider text-brass-300 hover:underline">Full
+                                Menu &rarr;</a>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            @foreach ($featuredMenuItems as $dIdx => $dish)
+                                @php
+                                    $dishImg =
+                                        $dish['image_url'] ??
+                                        ($dish['image'] ??
+                                            $sectionVisuals['dining_dishes'][
+                                                $dIdx % count($sectionVisuals['dining_dishes'])
+                                            ]);
+                                @endphp
+                                <div
+                                    class="hcn-ultra-card group overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] backdrop-blur-md">
+                                    <div class="relative h-36 overflow-hidden bg-obsidian">
+                                        <img src="{{ $dishImg }}" alt="{{ $dish['name'] }}"
+                                            onerror="this.onerror=null;this.src='/images/hospitality/culinary-thali-art.svg';"
+                                            class="hcn-img-zoom h-full w-full object-cover">
+                                        <div
+                                            class="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/25 to-transparent">
+                                        </div>
+                                        <span
+                                            class="absolute top-3 left-3 rounded-full bg-midnight/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brass-300 backdrop-blur-md">
+                                            {{ $dish['category_name'] ?? 'Signature' }} ·
+                                            {{ strtoupper($dish['dietary_type'] ?? 'veg') }}
+                                        </span>
+                                        <span
+                                            class="absolute bottom-3 right-3 rounded-xl bg-midnight/85 px-2.5 py-1 font-serif text-base font-bold text-white backdrop-blur-md">
+                                            &#8377;{{ number_format((float) ($dish['price'] ?? 0)) }}
+                                        </span>
+                                    </div>
+                                    <div class="relative z-10 p-5">
+                                        <h4 class="font-serif text-lg text-white">{{ $dish['name'] }}</h4>
+                                        <p class="mt-1 line-clamp-2 text-xs text-alabaster/70">
+                                            {{ $dish['description'] }}</p>
+                                        <div
+                                            class="mt-4 flex flex-wrap gap-1.5 text-[10px] font-medium text-emerald-300">
+                                            @if (!empty($dish['is_poolside_available']) || !empty($dish['poolside_delivery']))
+                                                <span
+                                                    class="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5">Poolside
+                                                    Delivery</span>
+                                            @endif
+                                            @if (!empty($dish['is_hostel_special']) || !empty($dish['hostel_friendly']))
+                                                <span
+                                                    class="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2 py-0.5 text-indigo-200">Hostel
+                                                    Pod Ready</span>
+                                            @endif
+                                            <span
+                                                class="rounded-full border border-white/15 px-2 py-0.5 text-alabaster/65">~{{ $dish['prep_minutes'] ?? 20 }}
+                                                mins</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="mb-4 flex items-center justify-between">
+                            <h3 class="font-serif text-2xl text-white">Swimming Pool &amp; Activities</h3>
+                            <a href="{{ route('experiences', ['tab' => 'activities']) }}" wire:navigate
+                                class="text-xs font-semibold uppercase tracking-wider text-brass-300 hover:underline">Book
+                                Pass &rarr;</a>
+                        </div>
+                        <div class="space-y-4">
+                            @foreach ($featuredActivities as $aIdx => $act)
+                                @php
+                                    $actImg =
+                                        $act['image_url'] ??
+                                        ($act['image'] ??
+                                            $sectionVisuals['activities'][
+                                                $aIdx % count($sectionVisuals['activities'])
+                                            ]);
+                                @endphp
+                                <div
+                                    class="hcn-ultra-card group flex gap-4 overflow-hidden rounded-3xl border border-brass-400/20 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-4 backdrop-blur-md">
+                                    <img src="{{ $actImg }}" alt="{{ $act['name'] }}"
+                                        onerror="this.onerror=null;this.src='/images/hospitality/rooftop-infinity-pool.svg';"
+                                        class="hcn-img-zoom h-24 w-24 shrink-0 rounded-2xl object-cover">
+                                    <div class="relative z-10 flex flex-1 flex-col justify-between">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <div
+                                                    class="text-[10px] font-bold uppercase tracking-widest text-brass-300">
+                                                    {{ strtoupper(str_replace('_', ' ', $act['activity_type'] ?? ($act['category'] ?? 'activity'))) }}
+                                                    · {{ $cleanTerm($act['property_code'] ?? '', 'BookingHai') }}
+                                                </div>
+                                                <h4 class="mt-0.5 font-serif text-lg text-white">{{ $act['name'] }}
+                                                </h4>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-serif text-xl font-bold text-brass-200">
+                                                    &#8377;{{ number_format((float) ($act['price_per_person'] ?? 0)) }}
+                                                </div>
+                                                <div class="text-[10px] text-alabaster/60">
+                                                    {{ $act['duration_minutes'] ?? 90 }} mins</div>
+                                            </div>
+                                        </div>
+                                        <p class="mt-1 line-clamp-2 text-xs text-alabaster/70">
+                                            {{ $act['description'] }}</p>
+                                        <div
+                                            class="mt-2 flex items-center justify-between text-[11px] text-alabaster/65">
+                                            <span>{{ $act['operating_hours'] ?? ($act['schedule_hint'] ?? 'Daily Slots Available') }}</span>
+                                            <a href="{{ route('experiences', ['tab' => 'activities']) }}"
+                                                wire:navigate
+                                                class="font-semibold text-brass-300 hover:underline">Reserve &rarr;</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================================================================== --}}
+    {{-- 10. BOOKINGHAI DIRECT PROMO PRIVILEGES                                --}}
+    {{-- ===================================================================== --}}
+    @if ($coupons->isNotEmpty())
+        <section class="hcn-section-spacing">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="hcn-section-head flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="bh-brand-chip mb-2">
+                            <span class="bh-mini-icon-disc">
+                                <img src="{{ $bhLogoIcon }}" alt="BookingHai"
+                                    class="h-full w-full object-contain">
+                            </span>
+                            <span>BookingHai Direct Privilege Ledger</span>
+                        </div>
+                        <h2 class="font-serif text-3xl font-bold text-obsidian">Active Direct Booking Vouchers</h2>
+                    </div>
+                    <a href="{{ route('offers') }}" wire:navigate
+                        class="text-xs font-bold text-aurora-indigo hover:underline">View All BookingHai Offers &amp;
+                        Corporate Tariffs &rarr;</a>
+                </div>
+
+                <div class="grid gap-5 md:grid-cols-3">
+                    @foreach ($coupons as $cIdx => $cp)
+                        @php
+                            $cpImg =
+                                $cp->property?->hero_image ??
+                                ($cp->property?->gallery_json[0] ??
+                                    (null ?? $sectionVisuals['coupons'][$cIdx % count($sectionVisuals['coupons'])]));
+                        @endphp
+                        <div
+                            class="glass-card hcn-ultra-card group flex flex-col justify-between overflow-hidden rounded-3xl border-brass/35">
+                            <div class="relative h-28 overflow-hidden bg-obsidian">
+                                <img src="{{ $cpImg }}" alt="{{ $cleanTerm($cp->name) }}"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                    class="hcn-img-zoom h-full w-full object-cover opacity-80">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/35 to-transparent">
+                                </div>
+                                <span
+                                    class="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full bg-white p-1 shadow-md">
+                                    <img src="{{ $bhLogoIcon }}" alt="BookingHai"
+                                        class="h-full w-full object-contain">
+                                </span>
+                                <div class="absolute inset-x-4 bottom-3 flex items-center justify-between gap-2">
+                                    <span
+                                        class="rounded-lg bg-gradient-to-r from-emerald-deep to-aurora-indigo px-3 py-1 font-mono text-xs font-bold tracking-wider text-white">
+                                        {{ $cp->code }}
+                                    </span>
+                                    <span
+                                        class="rounded-full bg-midnight/75 px-3 py-0.5 font-mono text-xs font-bold text-brass-light backdrop-blur-md">
+                                        {{ $cp->discount_type === 'percent' ? number_format((float) $cp->discount_value, 0) . '% OFF' : '₹' . number_format((float) $cp->discount_value) . ' OFF' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 flex flex-1 flex-col justify-between p-5">
+                                <div>
+                                    <h3 class="font-serif text-lg font-bold text-obsidian">
+                                        {{ $cleanTerm($cp->name) }}</h3>
+                                    <p class="mt-1 text-xs text-charcoal/75">
+                                        {{ $cp->property ? $cleanTerm($cp->property->name) : 'Valid across all BookingHai Kolkata properties' }}
+                                    </p>
+                                </div>
+                                <a href="{{ route('book', ['coupon' => $cp->code]) }}" wire:navigate
+                                    class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-aurora-emerald transition group-hover:translate-x-1 hover:underline">
+                                    <span>Apply {{ $cp->code }} on BookingHai</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================================================================== --}}
+    {{-- 10B. BOOKINGHAI EDITORIAL JOURNAL & STORIES                           --}}
+    {{-- ===================================================================== --}}
+    @if (!empty($seoBlogActive) && !empty($featuredBlogPosts))
+        <section id="editorial-journal" class="hcn-section-spacing">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="hcn-section-head flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-aurora-indigo">BookingHai
+                            Journal &amp; City Stories</p>
+                        <h2 class="mt-1 font-serif text-3xl font-bold text-obsidian sm:text-4xl">
+                            From Our <span class="gradient-text-vivid">Kolkata Journal</span>
+                        </h2>
+                        <p class="mt-1 text-sm text-charcoal/75">Neighbourhood guides, culinary stories, medical travel
+                            tips, and community conversations.</p>
+                    </div>
+                    @if (\Illuminate\Support\Facades\Route::has('blog.index'))
+                        <a href="{{ route('blog.index') }}" wire:navigate
+                            class="rounded-full border border-obsidian/20 bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-obsidian shadow-xs transition hover:border-aurora-indigo hover:text-aurora-indigo">
+                            Read All Stories &rarr;
+                        </a>
+                    @endif
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-3">
+                    @foreach ($featuredBlogPosts as $post)
+                        <article class="glass-card hcn-ultra-card group flex flex-col overflow-hidden rounded-3xl">
+                            <div class="relative aspect-[16/10] overflow-hidden bg-obsidian">
+                                <img src="{{ $post['thumbnail_image'] ?? $post['featured_image'] ?: '/images/hospitality/hero-sanctuary.svg' }}"
+                                    alt="{{ $cleanTerm($post['title']) }}"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                    class="hcn-img-zoom h-full w-full object-cover">
+                                <span
+                                    class="absolute top-3.5 left-3.5 rounded-full bg-midnight/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brass-light backdrop-blur-md">
+                                    {{ $post['category_name'] ?? 'Journal' }}
+                                </span>
+                            </div>
+                            <div class="relative z-10 flex flex-1 flex-col justify-between p-6">
+                                <div>
+                                    <div class="flex items-center justify-between text-[11px] text-charcoal/60">
+                                        <span>{{ $post['published_date'] ?? '' }} &middot;
+                                            {{ $post['reading_minutes'] ?? 4 }} min read</span>
+                                        <span class="font-mono">💬 {{ $post['comments_count'] ?? 0 }} &middot; ♥
+                                            {{ $post['likes_count'] ?? 0 }}</span>
+                                    </div>
+                                    <h3
+                                        class="mt-2 font-serif text-xl font-bold text-obsidian transition group-hover:text-aurora-indigo">
+                                        {{ $cleanTerm($post['title']) }}
+                                    </h3>
+                                    <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-charcoal/75">
+                                        {{ $cleanTerm($post['excerpt']) }}</p>
+                                </div>
+                                @if (\Illuminate\Support\Facades\Route::has('blog.show'))
+                                    <a href="{{ route('blog.show', $post['slug']) }}" wire:navigate
+                                        class="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-aurora-indigo hover:underline">
+                                        Read Story &amp; Comments &rarr;
+                                    </a>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================================================================== --}}
+    {{-- 11. BOOKINGHAI CONCIERGE PORTRAIT + INTERACTIVE FAQ ACCORDION         --}}
+    {{-- ===================================================================== --}}
+    <section class="hcn-section-spacing">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid items-start gap-8 lg:grid-cols-12">
+                <div class="lg:col-span-5">
+                    <div class="glass-card hcn-ultra-card overflow-hidden rounded-3xl">
+                        <div class="relative h-80 overflow-hidden bg-obsidian">
+                            <img src="/images/hospitality/concierge-welcome.svg"
+                                alt="BookingHai 24x7 Concierge & GST Billing Assistance"
+                                onerror="this.onerror=null;this.src='/images/hospitality/kolkata-heritage-lounge.svg';"
+                                class="hcn-kenburns h-full w-full object-cover">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/35 to-transparent">
+                            </div>
+                            <span class="bh-wordmark-badge absolute top-4 left-4">
+                                <img src="{{ $bhLogoFull }}" alt="BookingHai"
+                                    style="height: 20px; width: auto; object-fit: contain;">
+                            </span>
+                            <div class="absolute inset-x-6 bottom-6 text-white">
+                                <span
+                                    class="rounded-full border border-white/20 bg-midnight/75 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brass-light backdrop-blur-md">
+                                    BookingHai Clarity Before Arrival
+                                </span>
+                                <h2 class="mt-3 font-serif text-3xl font-bold">Essential Stays &amp; Billing Questions
+                                </h2>
+                                <p class="mt-1.5 text-xs leading-relaxed text-alabaster/80">
+                                    Transparent SAC 996311 GST slabs, 30-minute lock protection, early check-in
+                                    policies, and hospital family desk support.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between bg-white/90 px-6 py-4">
+                            <span class="text-xs font-semibold text-obsidian">Need custom corporate or medical
+                                stays?</span>
+                            <a href="{{ route('faq') }}" wire:navigate
+                                class="rounded-full border border-sandstone bg-linen px-4 py-2 text-xs font-bold text-aurora-indigo transition hover:border-aurora-indigo">
+                                Full FAQ Centre &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 lg:col-span-7">
+                    @foreach ($cmsFaqs as $fIdx => $faq)
+                        <div class="glass-card hcn-ultra-card overflow-hidden rounded-2xl">
+                            <button type="button" wire:click="toggleFaq({{ $fIdx }})"
+                                class="relative z-10 flex w-full items-center justify-between gap-4 px-6 py-4 text-left">
+                                <div>
+                                    <span
+                                        class="text-[10px] font-bold uppercase tracking-wider text-aurora-emerald">{{ $cleanTerm($faq['category'] ?? 'General') }}</span>
+                                    <p class="font-serif text-lg font-bold text-obsidian">
+                                        {{ $cleanTerm($faq['q'] ?? '') }}</p>
+                                </div>
+                                <span
+                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sandstone bg-white font-mono text-base font-bold text-aurora-indigo transition duration-300 {{ $openFaqIndex === $fIdx ? 'rotate-180 bg-aurora-indigo/10' : '' }}">
+                                    {{ $openFaqIndex === $fIdx ? '−' : '+' }}
+                                </span>
+                            </button>
+                            @if ($openFaqIndex === $fIdx)
+                                <div
+                                    class="relative z-10 border-t border-sandstone/70 bg-white/80 px-6 py-4 text-xs leading-relaxed text-charcoal/85">
+                                    {{ $cleanTerm($faq['a'] ?? '') }}
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ===================================================================== --}}
+    {{-- 12. BOOKINGHAI DUAL-PATH CONCIERGE BANNER                             --}}
+    {{-- ===================================================================== --}}
+    <section class="hcn-cta-bottom-section">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div
+                class="aurora-hero-mesh hcn-conic-frame hcn-ultra-card relative overflow-hidden rounded-3xl p-8 text-alabaster shadow-2xl sm:p-12">
+                <img src="/images/kolkata/howrah-bridge.jpg" alt=""
+                    class="hcn-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover"
+                    style="opacity: 0.22;">
+                <div
+                    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-midnight via-midnight/90 to-midnight/75">
+                </div>
+                <div
+                    class="aurora-orb pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-aurora-emerald/35">
+                </div>
+
+                <div class="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+                    <div class="lg:col-span-7">
+                        <div class="mb-3 inline-flex items-center gap-3">
+                            <span class="bh-wordmark-badge">
+                                <img src="{{ $bhLogoFull }}" alt="BookingHai"
+                                    style="height: 22px; width: auto; object-fit: contain;">
+                            </span>
+                            <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-brass-light">
+                                Direct Hold &amp; 24×7 Desk
+                            </span>
+                        </div>
+                        <h2 class="mt-1 font-serif text-3xl font-bold text-white sm:text-4xl">
+                            Ready to Lock Your Kolkata Suite or Capsule Pod on <span
+                                class="bh-text-shimmer">BookingHai</span>?
+                        </h2>
+                        <p class="mt-2 max-w-xl text-sm text-alabaster/80">
+                            Enjoy instant database-locked reservations, SAC 996311 GST corporate invoices, and bespoke
+                            hospital &amp; team stay coordination across all BookingHai Kolkata properties.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="{{ route('book') }}" wire:navigate data-magnetic
+                                class="btn-aurora-gold bh-btn-shine rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-widest">
+                                Book Live on BookingHai &rarr;
+                            </a>
+                            <a href="{{ route('contact') }}" wire:navigate data-magnetic
+                                class="glass-card-dark rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition hover:border-white/40 hover:bg-white/10">
+                                Corporate &amp; Family Desk
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 lg:col-span-5">
+                        @foreach (array_slice(array_merge($propertyPhotoPool, $sectionVisuals['hero_thumbs']), 0, 3) as $cIdx => $colImg)
+                            <div
+                                class="{{ $cIdx === 1 ? 'hcn-levitate-delayed' : 'hcn-levitate' }} overflow-hidden rounded-2xl border border-white/25 shadow-xl">
+                                <img src="{{ $colImg }}" alt="BookingHai Kolkata Property"
+                                    onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                    class="hcn-img-zoom h-32 w-full object-cover sm:h-36">
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

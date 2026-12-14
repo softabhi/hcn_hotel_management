@@ -1,0 +1,22 @@
+{
+    "key": "dining_and_activities",
+    "directory": "DiningAndActivities",
+    "name": "Restaurant, Room/Poolside Ordering & Activities",
+    "tagline": "Full restaurant POS, hostel meals, table booking, swimming pool & in-stay delivery",
+    "description": "Enables standalone restaurant table reservations, hostel café meal pre-booking, checked-in guest multi-zone ordering (Room, Pod, Swimming Pool side, Activity zones with Room Folio posting), Swimming Pool & property activity slot bookings, and separate detailed F&B/Activity reports across Web, Guest Portal, and Flutter App.",
+    "version": "2.4.0",
+    "namespace": "Modules\\DiningAndActivities\\",
+    "provider": "Modules\\DiningAndActivities\\Providers\\DiningAndActivitiesServiceProvider",
+    "service": "Modules\\DiningAndActivities\\Services\\DiningAndActivitiesService",
+    "seeder": "Modules\\DiningAndActivities\\Database\\Seeders\\DiningAndActivitiesSeeder",
+    "admin_route": "admin.dining-activities",
+    "admin_console_label": "Open Dining & Pool Console →",
+    "default_config": {
+        "enable_table_booking": true,
+        "enable_room_delivery": true,
+        "enable_poolside_delivery": true,
+        "enable_hostel_meals": true,
+        "enable_activities_booking": true,
+        "allow_folio_posting": true
+    }
+}

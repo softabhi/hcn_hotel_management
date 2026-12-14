@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" fill="none">
+  <defs>
+    <linearGradient id="verandaBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171311"/>
+      <stop offset="52%" stop-color="#261E18"/>
+      <stop offset="100%" stop-color="#121716"/>
+    </linearGradient>
+    <radialGradient id="lampHalo" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#F6D89B" stop-opacity="0.52"/>
+      <stop offset="58%" stop-color="#B89146" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#171311" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="teakArch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3F2B1D"/>
+      <stop offset="100%" stop-color="#1F150E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="960" fill="url(#verandaBg)"/>
+  <ellipse cx="800" cy="440" rx="690" ry="370" fill="url(#lampHalo)"/>
+  <!-- Colonial Teak Colonnade & Louvred Shutters -->
+  <rect x="110" y="130" width="1380" height="560" rx="12" fill="url(#teakArch)" stroke="#D9B777" stroke-opacity="0.34" stroke-width="2"/>
+  <!-- Three Tall Ballygunge Veranda Arches -->
+  <path d="M210 690 V330 A145 145 0 0 1 500 330 V690 Z" fill="#182421" stroke="#E8CA82" stroke-opacity="0.42" stroke-width="2"/>
+  <path d="M655 690 V300 A145 145 0 0 1 945 300 V690 Z" fill="#1D2E2A" stroke="#E8CA82" stroke-opacity="0.55" stroke-width="2.5"/>
+  <path d="M1100 690 V330 A145 145 0 0 1 1390 330 V690 Z" fill="#182421" stroke="#E8CA82" stroke-opacity="0.42" stroke-width="2"/>
+  <!-- Louvred Shutter Slats -->
+  <g stroke="#B89146" stroke-opacity="0.28" stroke-width="2">
+    <line x1="240" y1="390" x2="470" y2="390"/><line x1="240" y1="420" x2="470" y2="420"/><line x1="240" y1="450" x2="470" y2="450"/>
+    <line x1="1130" y1="390" x2="1360" y2="390"/><line x1="1130" y1="420" x2="1360" y2="420"/><line x1="1130" y1="450" x2="1360" y2="450"/>
+  </g>
+  <!-- Brass Chandelier & Warm Reading Lamps -->
+  <line x1="800" y1="130" x2="800" y2="275" stroke="#E8CA82" stroke-width="3"/>
+  <circle cx="800" cy="292" r="24" fill="#FFFbeb"/>
+  <circle cx="355" cy="340" r="13" fill="#FDE68A" opacity="0.88"/>
+  <circle cx="1245" cy="340" r="13" fill="#FDE68A" opacity="0.88"/>
+  <!-- Checkered Heritage Marble Floor -->
+  <polygon points="0,960 1600,960 1440,690 160,690" fill="#141918" stroke="#B89146" stroke-opacity="0.3" stroke-width="1.5"/>
+  <line x1="160" y1="765" x2="1440" y2="765" stroke="#E8CA82" stroke-opacity="0.16" stroke-width="1.5"/>
+  <line x1="80" y1="855" x2="1520" y2="855" stroke="#E8CA82" stroke-opacity="0.16" stroke-width="1.5"/>
+  <!-- Lounge Cane Sofa Silhouette -->
+  <rect x="560" y="615" width="480" height="88" rx="22" fill="#2A211B" stroke="#E8CA82" stroke-opacity="0.5" stroke-width="2"/>
+  <rect x="650" y="730" width="300" height="28" rx="8" fill="#3B2A1E" stroke="#E8CA82" stroke-opacity="0.45"/>
+</svg>

@@ -1,0 +1,18 @@
+{
+    "key": "bulk_email_marketing",
+    "directory": "BulkEmailMarketing",
+    "name": "Bulk Email Marketing, Occasion Greetings & CSV Mailer",
+    "tagline": "Festive & promotional email templates, CRM customer broadcasts & custom CSV upload mailer",
+    "description": "Empowers the SEO, Digital Marketing, and Admin teams to design rich occasion/offer email templates and trigger bulk campaigns to all existing Guest CRM customers or custom uploaded CSV contact lists with full delivery tracking.",
+    "version": "1.4.0",
+    "namespace": "Modules\\BulkEmailMarketing\\",
+    "provider": "Modules\\BulkEmailMarketing\\Providers\\BulkEmailMarketingServiceProvider",
+    "service": "Modules\\BulkEmailMarketing\\Services\\BulkEmailMarketingService",
+    "seeder": "Modules\\BulkEmailMarketing\\Database\\Seeders\\BulkEmailMarketingSeeder",
+    "admin_route": "admin.bulk-email",
+    "admin_console_label": "Open Bulk Email Studio →",
+    "default_config": {
+        "default_reply_to": "concierge@hcnguesthouse.com",
+        "batch_limit_per_run": 500
+    }
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" fill="none">
+  <defs>
+    <linearGradient id="diningRoom" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#140F0D"/>
+      <stop offset="50%" stop-color="#1F1915"/>
+      <stop offset="100%" stop-color="#0E1C1A"/>
+    </linearGradient>
+    <radialGradient id="candleWarm" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.42"/>
+      <stop offset="50%" stop-color="#B89146" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#140F0D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brassPlatter" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#D99B26"/>
+      <stop offset="100%" stop-color="#8B6928"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="960" fill="url(#diningRoom)"/>
+  <ellipse cx="800" cy="490" rx="650" ry="390" fill="url(#candleWarm)"/>
+  <!-- Teak Dining Table Surface -->
+  <rect x="140" y="210" width="1320" height="560" rx="44" fill="#231A14" stroke="#E8CA82" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="185" y="250" width="1230" height="480" rx="32" fill="none" stroke="#B89146" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Royal Brass Thali Centerpiece -->
+  <circle cx="800" cy="490" r="215" fill="url(#brassPlatter)" fill-opacity="0.2" stroke="url(#brassPlatter)" stroke-width="5"/>
+  <circle cx="800" cy="490" r="185" fill="#19130F" stroke="#E8CA82" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Katori Bowls Around Thali -->
+  <circle cx="800" cy="355" r="36" fill="#2D2016" stroke="#FDE68A" stroke-width="2.5"/>
+  <circle cx="915" cy="415" r="36" fill="#2D2016" stroke="#FDE68A" stroke-width="2.5"/>
+  <circle cx="915" cy="555" r="36" fill="#2D2016" stroke="#FDE68A" stroke-width="2.5"/>
+  <circle cx="685" cy="415" r="36" fill="#2D2016" stroke="#FDE68A" stroke-width="2.5"/>
+  <circle cx="685" cy="555" r="36" fill="#2D2016" stroke="#FDE68A" stroke-width="2.5"/>
+  <circle cx="800" cy="505" r="64" fill="#FAF7F2" fill-opacity="0.9"/>
+  <circle cx="800" cy="505" r="46" fill="#F59E0B" fill-opacity="0.35"/>
+  <!-- Side Candle Votives & Cutlery -->
+  <circle cx="380" cy="360" r="22" fill="#FFFBEB"/>
+  <circle cx="380" cy="360" r="42" fill="#FBBF24" opacity="0.24"/>
+  <circle cx="1220" cy="610" r="22" fill="#FFFBEB"/>
+  <circle cx="1220" cy="610" r="42" fill="#FBBF24" opacity="0.24"/>
+  <line x1="490" y1="380" x2="490" y2="600" stroke="#E8CA82" stroke-width="4" stroke-linecap="round"/>
+  <line x1="1110" y1="380" x2="1110" y2="600" stroke="#E8CA82" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToProperty;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Building extends Model
+{
+    use BelongsToOrganization, BelongsToProperty;
+
+    protected $guarded = ['id'];
+
+    public function floors(): HasMany
+    {
+        return $this->hasMany(Floor::class);
+    }
+
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(Room::class);
+    }
+}

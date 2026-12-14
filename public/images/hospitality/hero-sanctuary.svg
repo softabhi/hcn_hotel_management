@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E1513"/>
+      <stop offset="48%" stop-color="#192823"/>
+      <stop offset="100%" stop-color="#2B362E"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="50%" cy="55%" r="52%">
+      <stop offset="0%" stop-color="#E7C278" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#B89146" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#141817" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="archWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6E5C4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#C99E52" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#15221E"/>
+      <stop offset="100%" stop-color="#0A100E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="960" fill="url(#sky)"/>
+  <ellipse cx="800" cy="490" rx="680" ry="380" fill="url(#amberGlow)"/>
+  <!-- Moon & subtle stars -->
+  <circle cx="1290" cy="180" r="46" fill="#F4E5C8" opacity="0.14"/>
+  <circle cx="1290" cy="180" r="34" fill="#FAF7F2" opacity="0.22"/>
+  <circle cx="240" cy="140" r="1.8" fill="#E8D2A6" opacity="0.6"/>
+  <circle cx="480" cy="95" r="1.5" fill="#E8D2A6" opacity="0.5"/>
+  <circle cx="980" cy="120" r="2" fill="#E8D2A6" opacity="0.5"/>
+  <!-- Architectural Pavilion Silhouette -->
+  <path d="M160 660 V330 Q160 280 210 280 H1390 Q1440 280 1440 330 V660 Z" fill="#17201D" stroke="#B89146" stroke-opacity="0.24" stroke-width="2"/>
+  <rect x="130" y="255" width="1340" height="28" rx="4" fill="#1D2724" stroke="#B89146" stroke-opacity="0.35"/>
+  <!-- Three Illuminated Sandstone Sanctuary Arches -->
+  <path d="M270 660 V420 A135 135 0 0 1 540 420 V660 Z" fill="url(#archWarm)" opacity="0.35"/>
+  <path d="M665 660 V390 A135 135 0 0 1 935 390 V660 Z" fill="url(#archWarm)" opacity="0.55"/>
+  <path d="M1060 660 V420 A135 135 0 0 1 1330 420 V660 Z" fill="url(#archWarm)" opacity="0.35"/>
+  <!-- Interior Arch Pillars & Pendant Lanterns -->
+  <line x1="405" y1="286" x2="405" y2="395" stroke="#D9B777" stroke-width="2"/>
+  <circle cx="405" cy="405" r="14" fill="#FCEAC7" opacity="0.9"/>
+  <line x1="800" y1="265" x2="800" y2="380" stroke="#D9B777" stroke-width="2.5"/>
+  <circle cx="800" cy="392" r="20" fill="#FFF3D9" opacity="0.95"/>
+  <line x1="1195" y1="286" x2="1195" y2="395" stroke="#D9B777" stroke-width="2"/>
+  <circle cx="1195" cy="405" r="14" fill="#FCEAC7" opacity="0.9"/>
+  <!-- Courtyard Stone Terrace & Reflection Pool -->
+  <rect x="0" y="660" width="1600" height="300" fill="#111715"/>
+  <polygon points="280,700 1320,700 1480,960 120,960" fill="url(#pool)" stroke="#B89146" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Warm Light Reflections on Water -->
+  <ellipse cx="405" cy="790" rx="68" ry="12" fill="#E8C27A" opacity="0.18"/>
+  <ellipse cx="800" cy="800" rx="115" ry="18" fill="#F6D89B" opacity="0.28"/>
+  <ellipse cx="1195" cy="790" rx="68" ry="12" fill="#E8C27A" opacity="0.18"/>
+  <line x1="720" y1="845" x2="880" y2="845" stroke="#F6D89B" stroke-opacity="0.3" stroke-width="2"/>
+  <line x1="755" y1="885" x2="845" y2="885" stroke="#F6D89B" stroke-opacity="0.2" stroke-width="1.5"/>
+  <!-- Botanical Fronds Foreground Framing -->
+  <path d="M0 960 C70 760 150 670 250 560 C175 695 140 810 130 960 Z" fill="#0B120F"/>
+  <path d="M1600 960 C1520 750 1445 650 1330 535 C1410 680 1455 805 1470 960 Z" fill="#0B120F"/>
+</svg>

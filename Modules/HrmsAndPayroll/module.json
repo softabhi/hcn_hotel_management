@@ -1,0 +1,19 @@
+{
+    "key": "hrms_and_payroll",
+    "directory": "HrmsAndPayroll",
+    "name": "Hospitality HRMS, Attendance, Leave & Payroll",
+    "tagline": "Employee master, shift attendance punches, leave approvals, payroll & printable payslips",
+    "description": "Full-featured Hospitality Human Resource Management System with multi-property staff directory, shift roster & daily attendance register, leave request workflow, automated monthly salary/PF/ESI/PT calculation, and printable payslips.",
+    "version": "1.3.0",
+    "namespace": "Modules\\HrmsAndPayroll\\",
+    "provider": "Modules\\HrmsAndPayroll\\Providers\\HrmsAndPayrollServiceProvider",
+    "service": "Modules\\HrmsAndPayroll\\Services\\HrmsAndPayrollService",
+    "seeder": "Modules\\HrmsAndPayroll\\Database\\Seeders\\HrmsAndPayrollSeeder",
+    "admin_route": "admin.hrms",
+    "admin_console_label": "Open HRMS & Payroll →",
+    "default_config": {
+        "standard_monthly_days": 30,
+        "overtime_hourly_multiplier": 1.5,
+        "enable_pf_esi_compliance": true
+    }
+}

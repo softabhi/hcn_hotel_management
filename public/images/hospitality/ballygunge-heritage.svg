@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="heritageSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6E9D2"/>
+      <stop offset="100%" stop-color="#E7CE9F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#heritageSky)"/>
+  <!-- Heritage Sandstone Facade -->
+  <rect x="80" y="90" width="1040" height="580" fill="#F9F4EA" stroke="#C8B696" stroke-width="2"/>
+  <!-- Teak Louvered Shutters & Arched Veranda Doors -->
+  <path d="M180 610 V270 A110 110 0 0 1 400 270 V610 Z" fill="#1E3F35"/>
+  <path d="M490 610 V270 A110 110 0 0 1 710 270 V610 Z" fill="#1E3F35"/>
+  <path d="M800 610 V270 A110 110 0 0 1 1020 270 V610 Z" fill="#1E3F35"/>
+  <!-- Warm Interior Glow Through French Panes -->
+  <path d="M205 610 V280 A85 85 0 0 1 375 280 V610 Z" fill="#EAD09C" opacity="0.65"/>
+  <path d="M515 610 V280 A85 85 0 0 1 685 280 V610 Z" fill="#F2DCA9" opacity="0.82"/>
+  <path d="M825 610 V280 A85 85 0 0 1 995 280 V610 Z" fill="#EAD09C" opacity="0.65"/>
+  <!-- Checkered Veranda Floor -->
+  <rect x="0" y="610" width="1200" height="190" fill="#EFE7D8"/>
+  <path d="M0 640 H1200 M0 690 H1200 M0 745 H1200" stroke="#C9BCA4" stroke-width="2"/>
+  <!-- Brass Pendant & Rattan Lounge Silhouettes -->
+  <line x1="600" y1="90" x2="600" y2="235" stroke="#B89146" stroke-width="3"/>
+  <circle cx="600" cy="248" r="18" fill="#FFF3D4" stroke="#B89146" stroke-width="3"/>
+  <circle cx="600" cy="545" r="56" fill="#C9A86A" opacity="0.28"/>
+  <rect x="440" y="545" width="320" height="24" rx="12" fill="#46372C"/>
+</svg>

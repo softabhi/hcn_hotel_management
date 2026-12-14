@@ -1,0 +1,20 @@
+{
+    "key": "parking_and_gatepass",
+    "directory": "ParkingAndGatepass",
+    "name": "Smart Parking, Valet & Security Gatepass",
+    "tagline": "Parking bays, EV slots, valet key tags, Room Folio posting & printable security gatepasses",
+    "description": "Manages property parking slots, resident & visitor vehicle check-in/out with automatic Room Folio charge posting, valet key tags, and printable security gatepasses (Guest Luggage, Visitor Entry, Returnable/Non-Returnable Material, Staff & VIP Movement) synced with the Flutter App.",
+    "version": "1.2.0",
+    "namespace": "Modules\\ParkingAndGatepass\\",
+    "provider": "Modules\\ParkingAndGatepass\\Providers\\ParkingAndGatepassServiceProvider",
+    "service": "Modules\\ParkingAndGatepass\\Services\\ParkingAndGatepassService",
+    "seeder": "Modules\\ParkingAndGatepass\\Database\\Seeders\\ParkingAndGatepassSeeder",
+    "admin_route": "admin.parking-gatepass",
+    "admin_console_label": "Open Parking & Gatepass →",
+    "default_config": {
+        "complimentary_for_resident_guests": true,
+        "enable_valet_service": true,
+        "enable_ev_charging_bays": true,
+        "allow_guest_app_pre_registration": true
+    }
+}

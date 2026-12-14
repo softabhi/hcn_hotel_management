@@ -1,0 +1,265 @@
+<div class="space-y-8">
+    <div class="flex flex-col justify-between gap-4 border-b border-sandstone pb-5 sm:flex-row sm:items-end">
+        <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-brass">Multi-Property Portfolio</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-obsidian">Properties, Logos, Galleries &amp; GSTINs</h1>
+            <p class="mt-1 text-sm text-obsidian/70">Register or edit independent hotel, guest house, and hostel properties with custom Property Logo and multi-photo galleries synced live to Website &amp; Flutter App.</p>
+        </div>
+        @if($editingId)
+            <button type="button" wire:click="resetForm" class="rounded-xl border border-sandstone bg-alabaster px-4 py-2 text-xs font-semibold text-obsidian hover:bg-stone-warm">
+                Cancel Edit / Create New
+            </button>
+        @endif
+    </div>
+
+    @if($flashMessage)
+        <div class="rounded-2xl border border-emerald-deep/25 bg-emerald-deep/10 px-4 py-3 text-sm font-medium text-emerald-deep">
+            {{ $flashMessage }}
+        </div>
+    @endif
+    @if($errorMessage)
+        <div class="rounded-2xl border border-amber-burnt/30 bg-amber-burnt/10 px-4 py-3 text-sm font-medium text-amber-burnt">
+            {{ $errorMessage }}
+        </div>
+    @endif
+
+    <div class="grid gap-8 lg:grid-cols-12">
+        {{-- Property Directory --}}
+        <div class="lg:col-span-7">
+            <div class="space-y-4" data-js-list data-page-size="5" data-pager-key="admin-props">
+                @foreach($properties as $prop)
+                    @php
+                        $propLogo = $prop->displayLogoUrl();
+                        $propPhotos = $prop->allGalleryImages();
+                    @endphp
+                    <div class="rounded-2xl border border-sandstone bg-alabaster p-5 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                @if($propLogo)
+                                    <img src="{{ $propLogo }}" alt="{{ $prop->name }}" class="h-14 w-14 shrink-0 rounded-2xl border border-sandstone bg-white object-cover shadow-sm">
+                                @else
+                                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-obsidian font-mono text-xs font-bold text-brass-light">
+                                        #{{ $loop->iteration }}
+                                    </div>
+                                @endif
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="rounded bg-linen px-2 py-0.5 font-mono text-[11px] font-bold text-obsidian/65">#{{ $loop->iteration }}</span>
+                                        <span class="rounded-lg bg-obsidian px-2.5 py-1 font-mono text-xs font-semibold text-brass-light">{{ $prop->code }}</span>
+                                        <span class="rounded-lg bg-stone-warm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-obsidian/75">
+                                            {{ str_replace('_', ' ', $prop->type->value) }} · {{ strtoupper($prop->inventory_mode->value) }}
+                                        </span>
+                                        <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $prop->status === 'active' ? 'bg-emerald-deep/10 text-emerald-deep' : 'bg-amber-burnt/10 text-amber-burnt' }}">
+                                            {{ strtoupper($prop->status) }}
+                                        </span>
+                                        <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $prop->hasSwimmingPool() ? 'bg-sky-500/15 text-sky-900' : 'bg-stone-warm text-obsidian/65' }}">
+                                            {{ $prop->hasSwimmingPool() ? '🏊 Pool Enabled' : 'No Pool' }}
+                                        </span>
+                                    </div>
+                                    <h2 class="mt-2 font-serif text-xl font-semibold text-obsidian">{{ $prop->name }}</h2>
+                                    <p class="mt-1 text-xs text-obsidian/70">{{ $prop->area }}, {{ $prop->city }}, {{ $prop->state }} · {{ $prop->address_line_1 }}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" wire:click="toggleSwimmingPool({{ $prop->id }})" class="rounded-xl border border-sandstone bg-white px-3 py-1.5 text-xs font-semibold text-obsidian hover:bg-linen">
+                                    {{ $prop->hasSwimmingPool() ? 'Disable Pool' : 'Enable Pool' }}
+                                </button>
+                                <button type="button" wire:click="editProperty({{ $prop->id }})" class="rounded-xl border border-sandstone bg-linen px-3 py-1.5 text-xs font-semibold text-obsidian hover:border-obsidian">
+                                    Edit
+                                </button>
+                                <button type="button" wire:click="toggleStatus({{ $prop->id }})" class="rounded-xl border border-sandstone px-3 py-1.5 text-xs font-semibold text-obsidian/75 hover:bg-stone-warm">
+                                    {{ $prop->status === 'active' ? 'Set Inactive' : 'Activate' }}
+                                </button>
+                                @if($isAdminOnly)
+                                    <button type="button" wire:click="deleteProperty({{ $prop->id }})" wire:confirm="Delete or archive {{ $prop->name }}?" class="rounded-xl bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20">
+                                        Delete
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if(!empty($propPhotos))
+                            <div class="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1">
+                                @foreach(array_slice($propPhotos, 0, 5) as $pImg)
+                                    <img src="{{ $pImg }}" alt="{{ $prop->name }}" class="h-14 w-24 shrink-0 rounded-xl border border-sandstone object-cover">
+                                @endforeach
+                                @if(count($propPhotos) > 5)
+                                    <span class="rounded-xl bg-linen px-3 py-2 font-mono text-[11px] font-semibold text-obsidian/70">+{{ count($propPhotos) - 5 }} more</span>
+                                @endif
+                            </div>
+                        @endif
+
+                        <div class="mt-4 grid gap-3 border-t border-sandstone/60 pt-3 text-xs text-obsidian/75 sm:grid-cols-3">
+                            <div>
+                                <span class="block text-[10px] uppercase tracking-wider text-obsidian/50">Phone / WhatsApp</span>
+                                <span class="font-mono">{{ $prop->contact_phone }}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase tracking-wider text-obsidian/50">GSTIN</span>
+                                <span class="font-mono">{{ $prop->gstin ?: 'Not set' }}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase tracking-wider text-obsidian/50">Public Microsite</span>
+                                <a href="{{ route('properties.show', $prop->slug) }}" target="_blank" class="font-semibold text-brass underline">/properties/{{ $prop->slug }} ↗</a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Create / Edit Property Form --}}
+        @if($canCreate || $editingId)
+            <div class="rounded-2xl border border-sandstone bg-alabaster p-6 shadow-sm lg:col-span-5">
+                <h2 class="font-serif text-xl font-semibold text-obsidian">
+                    {{ $editingId ? 'Edit Property, Logo & Images' : 'Register New Property' }}
+                </h2>
+                <p class="mt-1 text-xs text-obsidian/65">Configure legal GSTIN, property logo, and multi-photo gallery synced across Website &amp; Flutter App.</p>
+
+                <form wire:submit="saveProperty" class="mt-5 space-y-4">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Property Code *</label>
+                            <input type="text" wire:model="code" placeholder="HCN-PARK" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 font-mono text-sm uppercase focus:border-brass focus:outline-none">
+                            @error('code') <span class="text-xs text-amber-burnt">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Tax Profile</label>
+                            <select wire:model="tax_profile_id" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                                @foreach($taxProfiles as $tp)
+                                    <option value="{{ $tp->id }}">{{ $tp->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-obsidian/75">Property Name *</label>
+                        <input type="text" wire:model="name" placeholder="HCN Residences Park Street" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                        @error('name') <span class="text-xs text-amber-burnt">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Property Logo + Multiple Property Images Upload --}}
+                    <div class="space-y-3 rounded-2xl border border-brass/35 bg-linen/80 p-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-obsidian">Property Crest / Logo (Optional)</label>
+                                @if($existingLogoUrl)
+                                    <button type="button" wire:click="removeExistingLogo" class="text-[11px] font-semibold text-rose-700 hover:underline">Remove Logo</button>
+                                @endif
+                            </div>
+                            @if($existingLogoUrl)
+                                <img src="{{ $existingLogoUrl }}" alt="Property Logo" class="mt-2 h-12 w-12 rounded-xl border border-sandstone bg-white object-cover">
+                            @endif
+                            <input type="file" wire:model="logoUpload" accept="image/*" class="mt-2 w-full rounded-xl border border-sandstone bg-alabaster px-3 py-1.5 text-xs">
+                            @error('logoUpload') <span class="text-xs text-amber-burnt">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="border-t border-sandstone/60 pt-3">
+                            <label class="block text-xs font-bold text-obsidian">Property Gallery Images (Multiple Optional)</label>
+                            <p class="text-[11px] text-obsidian/60">Upload facade, lobby, courtyard, and dining photos. First image becomes the primary hero photo on Website &amp; App.</p>
+                            @if(!empty($existingGallery))
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @foreach($existingGallery as $idx => $gUrl)
+                                        <div class="relative">
+                                            <img src="{{ $gUrl }}" alt="Gallery" class="h-14 w-20 rounded-lg border border-sandstone object-cover">
+                                            <button type="button" wire:click="removeGalleryPhoto({{ $idx }})" class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow">✕</button>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <input type="file" wire:model="galleryUploads" multiple accept="image/*" class="mt-2 w-full rounded-xl border border-sandstone bg-alabaster px-3 py-1.5 text-xs">
+                            @error('galleryUploads.*') <span class="text-xs text-amber-burnt">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-obsidian/75">Legal Entity Name</label>
+                        <input type="text" wire:model="legal_entity_name" placeholder="HCN Guest House Pvt. Ltd." class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Property Type</label>
+                            <select wire:model="type" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                                <option value="guest_house">Guest House</option>
+                                <option value="hotel">Boutique Hotel</option>
+                                <option value="hostel">Hostel / Pod Dormitory</option>
+                                <option value="serviced_apartment">Serviced Apartments</option>
+                                <option value="lodge">Executive Lodge</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Inventory Mode</label>
+                            <select wire:model="inventory_mode" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                                <option value="room">Room Level</option>
+                                <option value="bed">Bed / Dormitory Level</option>
+                                <option value="hybrid">Hybrid (Rooms &amp; Beds)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Locality / Area</label>
+                            <input type="text" wire:model="area" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">City *</label>
+                            <input type="text" wire:model="city" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">State</label>
+                            <input type="text" wire:model="state" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-obsidian/75">Street Address</label>
+                        <input type="text" wire:model="address_line_1" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Contact Phone *</label>
+                            <input type="text" wire:model="contact_phone" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 font-mono text-sm focus:border-brass focus:outline-none">
+                            @error('contact_phone') <span class="text-xs text-amber-burnt">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">WhatsApp Number</label>
+                            <input type="text" wire:model="whatsapp_number" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 font-mono text-sm focus:border-brass focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">Contact Email</label>
+                            <input type="email" wire:model="contact_email" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-obsidian/75">GSTIN</label>
+                            <input type="text" wire:model="gstin" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 font-mono text-sm uppercase focus:border-brass focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-obsidian/75">Editorial Summary</label>
+                        <textarea wire:model="short_summary" rows="2" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none"></textarea>
+                    </div>
+
+                    <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-sandstone bg-linen/80 p-3.5 text-xs">
+                        <input type="checkbox" wire:model="hasSwimmingPool" class="mt-0.5 rounded text-emerald-deep">
+                        <span>
+                            <strong class="block text-obsidian">Swimming Pool Available at This Property</strong>
+                            <span class="text-[11px] text-obsidian/65">Uncheck if this property does NOT have a pool — automatically hides Poolside Food Ordering, Poolside Cabana Table Zone, Poolside POS Tab, and Swimming Pool Passes for this property across Website, Admin &amp; Flutter App.</span>
+                        </span>
+                    </label>
+
+                    <button type="submit" class="w-full rounded-xl bg-obsidian px-4 py-3 text-sm font-semibold text-alabaster transition hover:bg-brass hover:text-obsidian">
+                        {{ $editingId ? 'Save Property, Logo & Gallery' : 'Create Property' }}
+                    </button>
+                </form>
+            </div>
+        @endif
+    </div>
+</div>

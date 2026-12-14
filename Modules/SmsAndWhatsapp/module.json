@@ -1,0 +1,19 @@
+{
+    "key": "sms_and_whatsapp",
+    "directory": "SmsAndWhatsapp",
+    "name": "Multi-Provider SMS & WhatsApp Automation Hub",
+    "tagline": "MSG91, Fast2SMS, Textlocal, Kaleyra, 2Factor, Meta Cloud, Interakt, WATI, AiSensy, Gupshup & Twilio",
+    "description": "Connects booking confirmations, OTPs, payment receipts, and check-in alerts to 15 Indian DLT SMS and Official WhatsApp BSP providers. Configure API keys and enable directly from Settings or the dedicated console.",
+    "version": "1.3.0",
+    "namespace": "Modules\\SmsAndWhatsapp\\",
+    "provider": "Modules\\SmsAndWhatsapp\\Providers\\SmsAndWhatsappServiceProvider",
+    "service": "Modules\\SmsAndWhatsapp\\Services\\SmsAndWhatsappService",
+    "seeder": "Modules\\SmsAndWhatsapp\\Database\\Seeders\\SmsAndWhatsappSeeder",
+    "admin_route": "admin.sms-whatsapp",
+    "admin_console_label": "Open SMS & WhatsApp Hub →",
+    "default_config": {
+        "auto_send_booking_sms": true,
+        "auto_send_booking_whatsapp": true,
+        "india_country_code": "91"
+    }
+}

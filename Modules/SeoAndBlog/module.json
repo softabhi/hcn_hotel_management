@@ -1,0 +1,20 @@
+{
+    "key": "seo_and_blog",
+    "directory": "SeoAndBlog",
+    "name": "Advanced SEO, PageSpeed, Keyword Rank & Blog Suite",
+    "tagline": "Dedicated SEO & Digital Marketing dashboard, Blog publishing with comments, PageSpeed & Keyword Rank tracker",
+    "description": "Extracts all technical SEO, meta tags, OpenGraph, JSON-LD, 301 redirects, Sitemap/Robots, live Page Speed & Core Web Vitals analyzer, Keyword Ranking tracker, and Editorial Blog Posts (with guest comments & ratings synced to Website & Flutter App) into an isolated plug-and-play module.",
+    "version": "2.0.0",
+    "namespace": "Modules\\SeoAndBlog\\",
+    "provider": "Modules\\SeoAndBlog\\Providers\\SeoAndBlogServiceProvider",
+    "service": "Modules\\SeoAndBlog\\Services\\SeoAndBlogService",
+    "seeder": "Modules\\SeoAndBlog\\Database\\Seeders\\SeoAndBlogSeeder",
+    "admin_route": "admin.seo-marketing",
+    "admin_console_label": "Open SEO & Blog Studio →",
+    "default_config": {
+        "enable_public_blog": true,
+        "enable_blog_comments": true,
+        "auto_approve_comments": true,
+        "google_pagespeed_api_key": ""
+    }
+}
