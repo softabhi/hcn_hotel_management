@@ -485,7 +485,7 @@
                 @endif
 
                 {{-- Guard Security, Gatepass & HRMS --}}
-                @if ($canGuardDesk || $canHrms)
+                {{-- @if ($canGuardDesk || $canHrms)
                     <div class="my-3 border-t border-white/10 pt-3">
                         <p
                             class="px-3.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-teal-200/80">
@@ -534,10 +534,10 @@
                             </a>
                         @endif
                     </div>
-                @endif
+                @endif --}}
 
                 {{-- SEO, Blog & Digital Marketing Team Section --}}
-                @if ($canSeoMarketing || $canBulkEmail)
+                {{-- @if ($canSeoMarketing || $canBulkEmail)
                     <div class="my-3 border-t border-white/10 pt-3">
                         <p
                             class="px-3.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-brass-light/80">
@@ -567,7 +567,7 @@
                             </a>
                         @endif
                     </div>
-                @endif
+                @endif --}}
 
                 {{-- STRICT ADMIN-ONLY ADMINISTRATION SECTION --}}
                 @if ($isAdminOnly)

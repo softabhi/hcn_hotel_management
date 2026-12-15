@@ -397,10 +397,17 @@
     {{-- 1. AURORA HERITAGE HERO WITH BOOKINGHAI SEAL & ARCHITECTURAL STAGE    --}}
     {{-- ===================================================================== --}}
     <section class="aurora-hero-mesh bh-about-hero relative overflow-hidden text-alabaster">
-        <img src="/images/hospitality/kolkata-heritage-lounge.svg" alt=""
-            class="hcn-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover" style="opacity: 0.14;">
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-midnight/90 via-midnight/85 to-midnight">
-        </div>
+        <img src="https://images.unsplash.com/photo-1603813507806-0d311a6eecd1?auto=format&fit=crop&w=1920&q=80"
+            srcset="https://images.unsplash.com/photo-1603813507806-0d311a6eecd1?auto=format&fit=crop&w=640&q=75 640w,
+                    https://images.unsplash.com/photo-1603813507806-0d311a6eecd1?auto=format&fit=crop&w=1280&q=80 1280w,
+                    https://images.unsplash.com/photo-1603813507806-0d311a6eecd1?auto=format&fit=crop&w=1920&q=80 1920w"
+            sizes="100vw"
+            alt="Kolkata City Skyline"
+            onerror="this.onerror=null;this.src='/images/kolkata/victoria-memorial.jpg';"
+            class="hcn-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover"
+            style="object-position: center; opacity: 0.56;">
+        <!-- <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-midnight/90 via-midnight/85 to-midnight">
+        </div> -->
         <div
             class="aurora-orb pointer-events-none absolute -top-16 -left-16 h-72 w-72 rounded-full bg-aurora-emerald/30 blur-3xl">
         </div>

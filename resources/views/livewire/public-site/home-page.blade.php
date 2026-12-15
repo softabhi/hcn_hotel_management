@@ -520,7 +520,7 @@
 
             #hero_id{
                 max-height:1100px !important;
-                min-height: 900px !important;
+                min-height: 930px !important;
             }
         }
 
@@ -582,7 +582,7 @@
             display: flex;
             align-items: center;
             gap: 0.65rem;
-            width: 100%;
+            width: 94%;
             padding: 0.65rem 0.75rem 0.65rem 0.9rem;
             border-radius: 9999px;
             background: rgba(9, 17, 34, 0.82);
@@ -610,9 +610,12 @@
             background: rgba(5, 10, 22, 0.74);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
+            /* bottom: 5rem; */
         }
 
         .bh-mobile-search-panel {
+            position: relative;
+            top: -7rem;
             width: 100%;
             max-width: 28rem;
             max-height: 84vh;
@@ -623,6 +626,7 @@
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
             padding: 1.25rem;
             color: #f8fafc;
+
         }
 
         @media (max-width: 767px) {
@@ -769,13 +773,13 @@
             if (this.heroTimer) clearInterval(this.heroTimer);
         }
        }"
-        class="aurora-hero-mesh relative flex min-h-0 items-center justify-center overflow-hidden py-16 text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id">
-
+        class="aurora-hero-mesh relative z-30 flex min-h-0 items-center justify-center  text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id">
+  {{-- class="aurora-hero-mesh relative  flex min-h-0 items-center justify-center py-16 text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id"> --}}
 
 
         {{-- Ambient Background Layer --}}
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
-            <div class="absolute inset-0 opacity-65 mix-blend-normal md:opacity-[0.22] md:mix-blend-luminosity">
+            <div class="absolute inset-0 opacity-100 mix-blend-normal md:opacity-[0.22] md:mix-blend-luminosity">
                 <img :src="heroSlides[activeHeroThumb].url" alt=""
                     class="hcn-kenburns h-full w-full object-cover">
                 <div
@@ -789,7 +793,7 @@
             <div class="aurora-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-brass/25 blur-3xl"></div>
         </div>
 
-        <div class="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div class="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 sm:px-6 lg:px-8" style="top: 4.5rem">
             <div class="grid w-full items-center justify-items-center gap-8 text-center lg:grid-cols-12 lg:gap-12">
                <div class="w-full space-y-6 lg:col-span-7">
                     {{-- BookingHai Signature Eyebrow Pill --}}
@@ -1842,8 +1846,23 @@
     {{-- ===================================================================== --}}
     {{-- 6. SIX SIGNATURE PILLARS OF BOOKINGHAI LIVING                         --}}
     {{-- ===================================================================== --}}
-    <section class="hcn-section-spacing">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section class="hcn-section-spacing relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80"
+                srcset="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=640&q=75 640w,
+                        https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1280&q=80 1280w,
+                        https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80 1920w"
+                sizes="100vw"
+                alt="Kolkata City Skyline"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='/images/kolkata/victoria-memorial.jpg';"
+                class="h-full w-full object-cover"
+                style="object-position: center; opacity: 0.38;">
+            <div class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
+            </div>
+        </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="hcn-section-head text-center">
                 <div class="bh-brand-chip mx-auto mb-2.5">
                     <span class="bh-mini-icon-disc">
@@ -1993,8 +2012,23 @@
     {{-- ===================================================================== --}}
     {{-- 8. 4-STEP BOOKINGHAI OPERATIONAL CRAFT TIMELINE                       --}}
     {{-- ===================================================================== --}}
-    <section class="hcn-section-spacing">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section class="hcn-section-spacing relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80"
+                srcset="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=640&q=75 640w,
+                        https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1280&q=80 1280w,
+                        https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80 1920w"
+                sizes="100vw"
+                alt="Kolkata City Skyline"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='/images/kolkata/victoria-memorial.jpg';"
+                class="h-full w-full object-cover"
+                style="object-position: center; opacity: 1.8;">
+            {{-- <div class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
+            </div> --}}
+        </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="glass-card rounded-3xl p-8 sm:p-10">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
@@ -2566,8 +2600,23 @@
     {{-- ===================================================================== --}}
     {{-- 11. BOOKINGHAI CONCIERGE PORTRAIT + INTERACTIVE FAQ ACCORDION         --}}
     {{-- ===================================================================== --}}
-    <section class="hcn-section-spacing">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section class="hcn-section-spacing relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0">
+          <img src="https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1920&q=80"
+     srcset="https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=640&q=75 640w,
+             https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1280&q=80 1280w,
+             https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1920&q=80 1920w"
+     sizes="100vw"
+     alt="Kolkata Sunset Skyline and Riverfront"
+     loading="lazy"
+     onerror="this.onerror=null;this.src='/images/kolkata/kolkata-skyline.jpg';"
+     class="h-full w-full object-cover"
+     style="object-position: center; opacity: 0.58;">
+            {{-- <div class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
+            </div> --}}
+        </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid items-start gap-8 lg:grid-cols-12">
                 <div class="lg:col-span-5">
                     <div class="glass-card hcn-ultra-card overflow-hidden rounded-3xl">
@@ -2859,7 +2908,7 @@
     {{-- ===================================================================== --}}
     {{-- MOBILE-ONLY FIXED BOTTOM NAVIGATION BAR (HOME, SEARCH, LOGO, PROPERTY, CONTACT) --}}
     {{-- ===================================================================== --}}
-    <nav class="bh-mobile-bottom-nav" aria-label="Mobile Quick Navigation">
+    <nav class="bh-mobile-bottom-nav hidden" aria-label="Mobile Quick Navigation">
         <div class="bh-mobile-nav-grid">
             {{-- 1. HOME --}}
             <a href="{{ route('home') }}" wire:navigate class="bh-mobile-nav-item is-active">

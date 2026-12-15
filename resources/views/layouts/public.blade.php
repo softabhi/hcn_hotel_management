@@ -801,7 +801,7 @@
                         </a>
                     @endif
 
-                    @if ($seoBlogModuleActive && \Illuminate\Support\Facades\Route::has('blog.index'))
+                    {{-- @if ($seoBlogModuleActive && \Illuminate\Support\Facades\Route::has('blog.index'))
                         <a href="{{ route('blog.index') }}" wire:navigate
                             x-on:click="activeKey = 'blog'"
                             :class="{ 'is-active': activeKey === 'blog' }"
@@ -810,7 +810,7 @@
                             <span class="bh-nav-dot" aria-hidden="true"></span>
                             <span>Blogs</span>
                         </a>
-                    @endif
+                    @endif --}}
 
                     <a href="{{ route('about') }}" wire:navigate
                         x-on:click="activeKey = 'about'"
@@ -821,14 +821,14 @@
                         <span>About Us</span>
                     </a>
 
-                    <a href="{{ route('faq') }}" wire:navigate
+                    {{-- <a href="{{ route('faq') }}" wire:navigate
                         x-on:click="activeKey = 'faq'"
                         :class="{ 'is-active': activeKey === 'faq' }"
                         :aria-current="activeKey === 'faq' ? 'page' : null"
                         class="bh-nav-link {{ $currentNavKey === 'faq' ? 'is-active' : '' }}">
                         <span class="bh-nav-dot" aria-hidden="true"></span>
                         <span>FAQs</span>
-                    </a>
+                    </a> --}}
 
                     <a href="{{ route('contact') }}" wire:navigate
                         x-on:click="activeKey = 'contact'"
@@ -973,13 +973,13 @@
                     <span x-show="activeKey === 'about'" x-cloak class="bh-mob-active-badge">● Active</span>
                 </a>
 
-                <a href="{{ route('faq') }}" wire:navigate
+                {{-- <a href="{{ route('faq') }}" wire:navigate
                     x-on:click="activeKey = 'faq'; mobileMenu = false"
                     :class="{ 'is-active': activeKey === 'faq' }"
                     class="bh-mob-link {{ $currentNavKey === 'faq' ? 'is-active' : '' }}">
                     <span>FAQs</span>
                     <span x-show="activeKey === 'faq'" x-cloak class="bh-mob-active-badge">● Active</span>
-                </a>
+                </a> --}}
 
                 <a href="{{ route('contact') }}" wire:navigate
                     x-on:click="activeKey = 'contact'; mobileMenu = false"
