@@ -572,9 +572,57 @@
 
         @media (min-width: 768px) {
             .bh-mobile-bottom-nav,
-            .bh-mobile-search-sheet {
+            .bh-mobile-search-sheet,
+            .bh-mobile-hero-search {
                 display: none !important;
             }
+        }
+
+        .bh-mobile-hero-search-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            width: 100%;
+            padding: 0.65rem 0.75rem 0.65rem 0.9rem;
+            border-radius: 9999px;
+            background: rgba(9, 17, 34, 0.82);
+            border: 1px solid rgba(255, 153, 0, 0.45);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            text-align: left;
+            color: #f8fafc;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .bh-mobile-hero-search-btn:active {
+            transform: scale(0.985);
+        }
+
+        .bh-mobile-search-sheet {
+            position: fixed;
+            inset: 0;
+            z-index: 85;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px 12px 76px;
+            background: rgba(5, 10, 22, 0.74);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .bh-mobile-search-panel {
+            width: 100%;
+            max-width: 28rem;
+            max-height: 84vh;
+            overflow-y: auto;
+            border-radius: 1.5rem;
+            background: linear-gradient(160deg, #0d172e 0%, #070d1c 100%);
+            border: 1px solid rgba(255, 153, 0, 0.38);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            padding: 1.25rem;
+            color: #f8fafc;
         }
 
         @media (max-width: 767px) {
@@ -703,12 +751,23 @@
     {{-- ===================================================================== --}}
     <section x-data="{
         activeHeroThumb: 0,
+        heroTimer: null,
         heroSlides: [
             { url: '/images/kolkata/victoria-memorial.jpg', title: 'Victoria Memorial · Maidan', tag: 'Heritage Heart of Kolkata' },
             { url: '/images/kolkata/howrah-bridge.jpg', title: 'Howrah Bridge · Hooghly', tag: 'Iconic City Gateway' },
             { url: '/images/kolkata/princep-ghat.png', title: 'Princep Ghat · Riverfront', tag: 'Blue-Hour Promenade' },
             { url: '/images/kolkata/biswa-bangla-ecopark.png', title: 'Biswa Bangla & Eco Park', tag: 'New Town · Salt Lake' }
-        ]
+        ],
+        init() {
+            this.heroTimer = setInterval(() => {
+                if (window.innerWidth < 768 && this.heroSlides.length > 0) {
+                    this.activeHeroThumb = (this.activeHeroThumb + 1) % this.heroSlides.length;
+                }
+            }, 2000);
+        },
+        destroy() {
+            if (this.heroTimer) clearInterval(this.heroTimer);
+        }
        }"
         class="aurora-hero-mesh relative flex min-h-0 items-center justify-center overflow-hidden py-16 text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id">
 
@@ -755,6 +814,24 @@
                         <p class="mt-0.5 text-[11px] leading-snug text-alabaster/85">
                             Mukundapur &middot; Salt Lake Sector V &middot; Ballygunge
                         </p>
+                    </div>
+
+                    {{-- Mobile-Only Search Input Trigger on Hero Section --}}
+                    <div class="bh-mobile-hero-search mt-3">
+                        <button type="button" @click="mobileSearchOpen = true" class="bh-mobile-hero-search-btn">
+                            <svg class="h-4 w-4 shrink-0 text-brass-light" style="color: #ff9900;" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span class="min-w-0 flex-1 truncate text-xs text-alabaster/80">
+                                {{ trim($searchKeyword) !== '' ? $searchKeyword : 'Search Kolkata properties, suites & pods...' }}
+                            </span>
+                            <span
+                                class="btn-aurora shrink-0 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                                Search
+                            </span>
+                        </button>
                     </div>
 
                     <h1
@@ -2626,10 +2703,9 @@
     {{-- MOBILE-ONLY SEARCH BOTTOM SHEET (OPENED FROM BOTTOM BAR SEARCH)       --}}
     {{-- ===================================================================== --}}
     <div x-show="mobileSearchOpen" x-transition.opacity x-cloak style="display: none;"
-        class="bh-mobile-search-sheet fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-3 backdrop-blur-xs"
+        class="bh-mobile-search-sheet"
         @click.self="mobileSearchOpen = false">
-        <div class="w-full max-w-md rounded-3xl border border-white/20 bg-[#091122] p-5 text-alabaster shadow-2xl"
-            @click.stop>
+        <div class="bh-mobile-search-panel" @click.stop>
             <div class="mb-4 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="bh-mini-icon-disc">
@@ -2644,11 +2720,112 @@
             </div>
 
             <form wire:submit="searchAvailability" class="space-y-3">
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Property / Area</label>
-                    <input type="text" wire:model.live.debounce.250ms="searchKeyword"
-                        placeholder="All Kolkata Properties (or search...)"
-                        class="hcn-dark-field mt-1 w-full px-3.5 py-2.5">
+                <div class="relative" x-data="{
+                    open: false,
+                    items: @js($searchablePropertyItems),
+                    get filteredItems() {
+                        const q = ($wire.searchKeyword || '').toLowerCase().trim();
+                        if (!q) return this.items;
+                        const matches = this.items.filter(i =>
+                            i.name.toLowerCase().includes(q) ||
+                            i.area.toLowerCase().includes(q) ||
+                            i.type.toLowerCase().includes(q)
+                        );
+                        return matches.length > 0 ? matches : this.items;
+                    },
+                    get hasExactMatch() {
+                        const q = ($wire.searchKeyword || '').toLowerCase().trim();
+                        if (!q) return true;
+                        return this.items.some(i =>
+                            i.name.toLowerCase().includes(q) ||
+                            i.area.toLowerCase().includes(q) ||
+                            i.type.toLowerCase().includes(q)
+                        );
+                    }
+                }" @click.outside="open = false">
+                    <label
+                        class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-brass-light">
+                        <img src="{{ $bhLogoIcon }}" alt=""
+                            style="width: 13px; height: 13px; object-fit: contain;"
+                            class="rounded-xs bg-white p-[1px]">
+                        <span>BookingHai Property / Search</span>
+                    </label>
+
+                    <div class="relative mt-1.5">
+                        <span class="hcn-search-icon-left">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+
+                        <input type="text" wire:model.live.debounce.250ms="searchKeyword" @focus="open = true"
+                            @input="open = true; if ($wire.searchProperty !== '') { $wire.set('searchProperty', ''); }"
+                            placeholder="All Kolkata Properties (or search...)"
+                            class="hcn-dark-field hcn-search-input">
+
+                        @if ($searchKeyword !== '' || $searchProperty !== '')
+                            <button type="button" wire:click="clearPropertySearch" @click="open = false"
+                                title="Clear search" class="hcn-search-action-right">
+                                ✕
+                            </button>
+                        @else
+                            <button type="button" @click="open = !open" aria-label="Toggle property dropdown"
+                                class="hcn-search-action-right">
+                                <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        @endif
+
+                        {{-- Mobile Property / Hotel List Dropdown --}}
+                        <div x-show="open" x-transition x-cloak style="display: none; max-height: 14rem;"
+                            class="hcn-search-dropdown hcn-inner-scroll">
+                            <button type="button" wire:click="selectPropertyOption('', '')" @click="open = false"
+                                class="hcn-search-item justify-between"
+                                style="{{ $searchProperty === '' ? 'background-color: rgba(16, 185, 129, 0.16);' : '' }}">
+                                <span class="flex items-center gap-2 text-xs font-bold text-white">
+                                    <span class="bh-mini-icon-disc">
+                                        <img src="{{ $bhLogoIcon }}" alt=""
+                                            class="h-full w-full object-contain">
+                                    </span>
+                                    <span>All BookingHai Properties</span>
+                                </span>
+                                <span
+                                    class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                                    {{ count($searchablePropertyItems) }} Live
+                                </span>
+                            </button>
+
+                            <template x-if="!hasExactMatch">
+                                <div
+                                    class="my-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-brass-light">
+                                    No exact title match — showing all existing BookingHai properties:
+                                </div>
+                            </template>
+
+                            <div class="mt-1 space-y-1">
+                                <template x-for="item in filteredItems" :key="item.slug">
+                                    <button type="button"
+                                        @click="$wire.selectPropertyOption(item.slug, item.name + ' (' + item.area + ')'); open = false"
+                                        class="hcn-search-item">
+                                        <img :src="item.image" alt=""
+                                            onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                            class="hcn-search-thumb">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="truncate text-xs font-semibold text-white" x-text="item.name">
+                                            </div>
+                                            <div class="truncate text-[11px] text-alabaster/75"
+                                                x-text="item.area + ' · ' + item.type"></div>
+                                        </div>
+                                        <span class="text-[10px] font-bold text-aurora-emerald">Select &rarr;</span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
