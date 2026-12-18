@@ -95,8 +95,8 @@ class HomePage extends Component
 
     public function mount(): void
     {
-        $this->checkIn = now()->addDays(2)->toDateString();
-        $this->checkOut = now()->addDays(4)->toDateString();
+        $this->checkIn = now()->addDays(0)->toDateString();
+        $this->checkOut = now()->addDays(1)->toDateString();
     }
 
     public function searchAvailability(): void
@@ -125,8 +125,8 @@ class HomePage extends Component
         CmsContentService $cms,
         ModuleManagerService $modules
     ) {
-        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(2));
-        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(4));
+        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(0));
+        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(1));
         if ($checkOutCarbon->lte($checkInCarbon)) {
             $checkOutCarbon = $checkInCarbon->copy()->addDay();
         }

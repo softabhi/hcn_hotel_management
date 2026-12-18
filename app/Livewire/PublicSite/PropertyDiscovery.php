@@ -44,10 +44,10 @@ class PropertyDiscovery extends Component
     public function mount(): void
     {
         if ($this->checkIn === '') {
-            $this->checkIn = now()->addDays(2)->toDateString();
+            $this->checkIn = now()->addDays(0)->toDateString();
         }
         if ($this->checkOut === '') {
-            $this->checkOut = now()->addDays(4)->toDateString();
+            $this->checkOut = now()->addDays(1)->toDateString();
         }
     }
 
@@ -62,8 +62,8 @@ class PropertyDiscovery extends Component
 
     public function render(AvailabilityService $availability, PricingService $pricing)
     {
-        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(2));
-        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(4));
+        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(0));
+        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(1));
         if ($checkOutCarbon->lte($checkInCarbon)) {
             $checkOutCarbon = $checkInCarbon->copy()->addDay();
             $this->checkOut = $checkOutCarbon->toDateString();

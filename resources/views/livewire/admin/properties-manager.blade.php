@@ -183,10 +183,12 @@
                             <label class="mb-1 block text-xs font-semibold text-obsidian/75">Property Type</label>
                             <select wire:model="type" class="w-full rounded-xl border border-sandstone bg-linen px-3 py-2 text-sm focus:border-brass focus:outline-none">
                                 <option value="guest_house">Guest House</option>
+                                <option value="home_stay">Home Stay</option>
                                 <option value="hotel">Boutique Hotel</option>
                                 <option value="hostel">Hostel / Pod Dormitory</option>
                                 <option value="serviced_apartment">Serviced Apartments</option>
                                 <option value="lodge">Executive Lodge</option>
+                                <option value="">No Required</option>
                             </select>
                         </div>
                         <div>

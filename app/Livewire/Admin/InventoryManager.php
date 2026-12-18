@@ -212,7 +212,7 @@ class InventoryManager extends Component
         $props = $context->accessibleProperties($user);
         $this->propertyId = $context->activePropertyId($user) ?? ($props->first()?->id ?? 0);
         $this->blockStart = now()->toDateString();
-        $this->blockEnd = now()->addDays(2)->toDateString();
+        $this->blockEnd = now()->addDays(1)->toDateString();
     }
 
     /**

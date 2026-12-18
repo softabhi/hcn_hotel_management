@@ -500,7 +500,7 @@
                                         </div>
                                         <div class="p-3">
                                             <div class="truncate font-serif text-sm font-bold text-obsidian">
-                                                {{ $cleanTerm($propCard->name) }}</div>
+                                                {{ ($propCard->name) }}</div>
                                             <div class="text-[10px] font-semibold uppercase text-obsidian/55">
                                                 {{ $propCard->type->label() }}</div>
                                         </div>
@@ -516,8 +516,8 @@
                                     <select wire:model.live="selectedPropertyId"
                                         class="bh-funnel-input bh-funnel-select mt-1.5 w-full px-4 py-3 text-sm font-semibold">
                                         @foreach ($properties as $prop)
-                                            <option value="{{ $prop->id }}">{{ $cleanTerm($prop->name) }} —
-                                                {{ $prop->area }} ({{ $prop->type->label() }})</option>
+                                            <option value="{{ $prop->id }}">{{ $prop->name }} —
+                                                {{ $prop->area }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -995,7 +995,7 @@
                                 Live Itemized Folio Quote
                             </span>
                             <h3 class="mt-0.5 truncate font-serif text-xl font-bold">
-                                {{ $cleanTerm($selectedProperty?->name ?? 'Select Property') }}
+                                {{ $selectedProperty?->name ?? 'Select Property' }}
                             </h3>
                         </div>
                     </div>

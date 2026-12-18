@@ -32,8 +32,8 @@ class PropertyMicrosite extends Component
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $this->checkIn = request()->query('check_in', now()->addDays(2)->toDateString());
-        $this->checkOut = request()->query('check_out', now()->addDays(4)->toDateString());
+        $this->checkIn = request()->query('check_in', now()->addDays(0)->toDateString());
+        $this->checkOut = request()->query('check_out', now()->addDays(1)->toDateString());
         $this->adults = max(1, (int) request()->query('adults', 2));
         $this->children = max(0, (int) request()->query('children', 0));
         $this->activePhoto = $this->property->hero_image ?: '/images/hospitality/hero-sanctuary.svg';
@@ -46,8 +46,8 @@ class PropertyMicrosite extends Component
 
     public function render(AvailabilityService $availability, PricingService $pricing)
     {
-        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(2));
-        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(4));
+        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(0));
+        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(1));
         if ($checkOutCarbon->lte($checkInCarbon)) {
             $checkOutCarbon = $checkInCarbon->copy()->addDay();
             $this->checkOut = $checkOutCarbon->toDateString();

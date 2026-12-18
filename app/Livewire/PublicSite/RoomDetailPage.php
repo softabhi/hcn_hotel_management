@@ -41,8 +41,8 @@ class RoomDetailPage extends Component
 
         $gallery = $this->roomType->allGalleryImages();
         $this->activePhoto = $gallery[0] ?? '/images/hospitality/mukundapur-suite.svg';
-        $this->checkIn = now()->addDays(2)->toDateString();
-        $this->checkOut = now()->addDays(4)->toDateString();
+        $this->checkIn = now()->addDays(0)->toDateString();
+        $this->checkOut = now()->addDays(1)->toDateString();
         $this->adults = $this->roomType->isBedInventory() ? 1 : min(2, $this->roomType->max_adults);
     }
 

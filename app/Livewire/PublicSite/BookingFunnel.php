@@ -86,10 +86,10 @@ class BookingFunnel extends Component
     {
         $this->idempotencyKey = Str::uuid()->toString();
         if ($this->checkIn === '') {
-            $this->checkIn = now()->addDays(2)->toDateString();
+            $this->checkIn = now()->addDays(0)->toDateString();
         }
         if ($this->checkOut === '') {
-            $this->checkOut = now()->addDays(4)->toDateString();
+            $this->checkOut = now()->addDays(1)->toDateString();
         }
 
         $prop = $this->propertySlug !== ''
@@ -225,8 +225,8 @@ class BookingFunnel extends Component
         $properties = Property::query()->active()->with('taxProfile')->orderBy('name')->get();
         $selectedProperty = $properties->firstWhere('id', $this->selectedPropertyId);
 
-        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(2));
-        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(4));
+        $checkInCarbon = Carbon::parse($this->checkIn ?: now()->addDays(0));
+        $checkOutCarbon = Carbon::parse($this->checkOut ?: now()->addDays(1));
         if ($checkOutCarbon->lte($checkInCarbon)) {
             $checkOutCarbon = $checkInCarbon->copy()->addDay();
             $this->checkOut = $checkOutCarbon->toDateString();

@@ -53,7 +53,7 @@ class OperationsBoard extends Component
         $props = $context->accessibleProperties($user);
         $this->propertyId = $context->activePropertyId($user) ?? ($props->first()?->id ?? 0);
         $this->oooFrom = now()->toDateString();
-        $this->oooTo = now()->addDays(2)->toDateString();
+        $this->oooTo = now()->addDays(1)->toDateString();
     }
 
     public function advanceHousekeeping(int $taskId, string $nextStatus, OperationsService $ops, PropertyContext $context): void

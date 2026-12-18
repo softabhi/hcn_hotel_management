@@ -526,7 +526,7 @@
 
                                     <div class="absolute bottom-2.5 left-4 right-4 text-white">
                                         <h3 class="font-serif text-lg font-bold leading-snug">
-                                            {{ $cleanTerm($prop->name) }}</h3>
+                                            {{ $prop->name }}</h3>
                                     </div>
                                 </div>
 
@@ -607,7 +607,7 @@
                                         <option value="">BookingHai Central Group Desk (All Kolkata Properties)
                                         </option>
                                         @foreach ($properties as $prop)
-                                            <option value="{{ $prop->id }}">{{ $cleanTerm($prop->name) }}
+                                            <option value="{{ $prop->id }}">{{ $prop->name }}
                                                 ({{ $prop->area }})</option>
                                         @endforeach
                                     </select>

@@ -711,6 +711,8 @@
                         $propLogo = $prop->displayLogoUrl() ?: $bhLogoIcon;
                         $propAvailUnits = (int) ($item['total_available_units'] ?? 0);
                         $cleanedPropTitle = $cleanTerm($prop->name);
+
+                       
                     @endphp
                     <article x-data="{ activePhotoIdx: 0, photos: @js($propGallery) }"
                         class="glass-card spotlight-card hcn-ultra-card group overflow-hidden rounded-3xl">
@@ -800,7 +802,7 @@
 
                                     <h2
                                         class="mt-2 font-serif text-2xl font-bold text-obsidian transition group-hover:text-aurora-indigo sm:text-3xl">
-                                        {{ $cleanedPropTitle }}
+                                        {{ $prop->name }}
                                     </h2>
                                     <p class="mt-1.5 text-xs leading-relaxed text-obsidian/75 sm:text-sm">
                                         {{ $cleanTerm($prop->short_summary) }}

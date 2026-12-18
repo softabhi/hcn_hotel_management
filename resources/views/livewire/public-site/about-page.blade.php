@@ -748,7 +748,7 @@
                                                     onerror="this.onerror=null;this.src='/images/hospitality/mukundapur-suite.svg';"
                                                     style="width: 48px; height: 36px; object-fit: cover;"
                                                     class="shrink-0 rounded-lg border border-sandstone">
-                                                <span>{{ $cleanTerm($p->name) }}</span>
+                                                <span>{{ $p->name }}</span>
                                             </a>
                                         </td>
                                         <td class="px-4 py-3.5">

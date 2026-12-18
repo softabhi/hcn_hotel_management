@@ -329,7 +329,7 @@
                     <a href="{{ route('properties.index') }}" wire:navigate
                         class="transition hover:text-aurora-indigo">Properties</a>
                     <span class="text-obsidian/35">/</span>
-                    <span class="font-bold text-obsidian">{{ $cleanTerm($property->name) }}</span>
+                    <span class="font-bold text-obsidian">{{ $property->name }}</span>
                 </nav>
 
                 <div class="bh-brand-chip">
@@ -348,7 +348,7 @@
                     <div class="flex items-start gap-4 sm:gap-5">
                         <div
                             class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-sandstone bg-white p-2 shadow-md sm:h-20 sm:w-20">
-                            <img src="{{ $propBrandLogo }}" alt="{{ $cleanTerm($property->name) }} logo"
+                            <img src="{{ $propBrandLogo }}" alt="{{ $property->name }} logo"
                                 onerror="this.onerror=null;this.src='{{ $bhLogoIcon }}';"
                                 class="h-full w-full object-contain">
                         </div>
@@ -371,7 +371,7 @@
                             </div>
 
                             <h1 class="mt-3 font-serif text-3xl font-bold tracking-tight text-obsidian sm:text-5xl">
-                                {{ $cleanTerm($property->name) }}
+                                {{ ($property->name) }}
                             </h1>
 
                             <p class="mt-2 flex flex-wrap items-center gap-2 text-xs text-obsidian/70 sm:text-sm">
@@ -406,7 +406,7 @@
                 <div
                     class="glass-card hcn-conic-frame hcn-ultra-card group overflow-hidden rounded-3xl bg-obsidian p-2 shadow-2xl lg:col-span-8">
                     <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-obsidian">
-                        <img src="{{ $currentStagePhoto }}" alt="{{ $cleanTerm($property->name) }}"
+                        <img src="{{ $currentStagePhoto }}" alt="{{ $property->name }}"
                             onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
                             class="hcn-kenburns hcn-img-zoom h-full w-full object-cover">
                         <div

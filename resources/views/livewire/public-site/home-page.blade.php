@@ -995,7 +995,7 @@
                 <form wire:submit="searchAvailability"
                     class="glass-card-dark hcn-conic-frame relative z-40 mt-10 grid w-full gap-3 rounded-3xl p-4 shadow-2xl sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
 
-                <div class="relative lg:col-span-2" x-data="{
+                 <div class="relative lg:col-span-2" x-data="{
                     open: false,
                     items: @js($searchablePropertyItems),
                     get filteredItems() {
@@ -1857,7 +1857,7 @@
                 loading="lazy"
                 onerror="this.onerror=null;this.src='/images/kolkata/victoria-memorial.jpg';"
                 class="h-full w-full object-cover"
-                style="object-position: center; opacity: 0.38;">
+                style="object-position: center; opacity: 0.58;">
             <div class="absolute inset-0"
                 style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
             </div>
@@ -2014,7 +2014,7 @@
     {{-- ===================================================================== --}}
     <section class="hcn-section-spacing relative overflow-hidden">
         <div class="pointer-events-none absolute inset-0">
-            <img src="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80"
+            {{-- <img src="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80"
                 srcset="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=640&q=75 640w,
                         https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1280&q=80 1280w,
                         https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80 1920w"
@@ -2023,7 +2023,7 @@
                 loading="lazy"
                 onerror="this.onerror=null;this.src='/images/kolkata/victoria-memorial.jpg';"
                 class="h-full w-full object-cover"
-                style="object-position: center; opacity: 1.8;">
+                style="object-position: center; opacity: 1.8;"> --}}
             {{-- <div class="absolute inset-0"
                 style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
             </div> --}}
@@ -2866,8 +2866,8 @@
                                         <div class="min-w-0 flex-1">
                                             <div class="truncate text-xs font-semibold text-white" x-text="item.name">
                                             </div>
-                                            <div class="truncate text-[11px] text-alabaster/75"
-                                                x-text="item.area + ' · ' + item.type"></div>
+                                            {{-- <div class="truncate text-[11px] text-alabaster/75"
+                                                x-text="item.area + ' · ' + item.type"></div> --}}
                                         </div>
                                         <span class="text-[10px] font-bold text-aurora-emerald">Select &rarr;</span>
                                     </button>
