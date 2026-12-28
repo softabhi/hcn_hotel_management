@@ -43,14 +43,86 @@
 <div class="relative overflow-x-clip pt-28 pb-24 sm:pt-32"
      x-data="{
         copiedRef: false,
+        razorpayOpening: false,
+        razorpayError: null,
         copyBookingRef(ref) {
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(ref);
             }
             this.copiedRef = true;
             setTimeout(() => { this.copiedRef = false; }, 2200);
+        },
+        loadRazorpaySdk() {
+            return new Promise((resolve, reject) => {
+                if (typeof window.Razorpay !== 'undefined') {
+                    resolve(window.Razorpay);
+                    return;
+                }
+                const existing = document.querySelector('script[src*=\'checkout.razorpay.com/v1/checkout.js\']');
+                if (existing) {
+                    existing.addEventListener('load', () => resolve(window.Razorpay));
+                    existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay SDK.')));
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+                script.async = true;
+                script.onload = () => resolve(window.Razorpay);
+                script.onerror = () => reject(new Error('Unable to load Razorpay Checkout. Please check internet connection.'));
+                document.head.appendChild(script);
+            });
+        },
+        async openRazorpayCheckout(session) {
+            if (!session || !session.checkout_sdk_options) return;
+            const sdk = session.checkout_sdk_options;
+            if (!sdk.key_id || !sdk.order_id) {
+                this.razorpayError = sdk.live_api_warning || 'Razorpay Key ID / Order ID is not configured in Admin Payment Gateway Settings.';
+                return;
+            }
+            this.razorpayError = null;
+            this.razorpayOpening = true;
+            try {
+                const RazorpayCtor = await this.loadRazorpaySdk();
+                const rzp = new RazorpayCtor({
+                    key: sdk.key_id,
+                    amount: sdk.amount_paise || Math.round((session.amount || 0) * 100),
+                    currency: session.currency || 'INR',
+                    name: sdk.name || 'BookingHai Hospitality',
+                    description: sdk.description || ('Ref ' + session.transaction_ref),
+                    order_id: sdk.order_id,
+                    prefill: sdk.prefill || {},
+                    notes: {
+                        transaction_ref: session.transaction_ref
+                    },
+                    theme: {
+                        color: '#0b101e'
+                    },
+                    handler: (response) => {
+                        this.razorpayOpening = false;
+                        $wire.verifyRazorpayPayment(
+                            response.razorpay_payment_id || '',
+                            response.razorpay_order_id || '',
+                            response.razorpay_signature || ''
+                        );
+                    },
+                    modal: {
+                        ondismiss: () => {
+                            this.razorpayOpening = false;
+                        }
+                    }
+                });
+                rzp.on('payment.failed', (resp) => {
+                    this.razorpayOpening = false;
+                    this.razorpayError = (resp && resp.error && resp.error.description) ? resp.error.description : 'Razorpay payment failed. Please try again.';
+                });
+                rzp.open();
+            } catch (err) {
+                this.razorpayOpening = false;
+                this.razorpayError = err && err.message ? err.message : 'Unable to launch Razorpay Checkout.';
+            }
         }
      }"
+     @bh-open-razorpay.window="openRazorpayCheckout($event.detail.session)"
      @mousemove.window="
         const target = $event.target.closest('.hcn-ultra-card');
         if (target) {
@@ -330,7 +402,7 @@
                                 BookingHai Official Reservation Pass
                             </p>
                             <h1 class="mt-0.5 font-serif text-2xl font-bold text-white sm:text-4xl">
-                                {{ $cleanTerm($booking->property->name) }}
+                                {{ $booking->property->name }}
                             </h1>
                             <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-alabaster/85">
                                 <span>Reference:</span>
@@ -489,6 +561,30 @@
                                 </h3>
 
                                 @if (!$activePaymentSession)
+                                    @if ($booking->paid_amount <= 0.01 && $advanceAmount < $fullAmount - 0.01)
+                                        <div class="mt-5 grid gap-3 sm:grid-cols-2 text-xs">
+                                            <label class="cursor-pointer rounded-2xl border p-4 transition {{ $paymentOption === 'advance' ? 'border-brass-light bg-brass/15 ring-1 ring-brass-light' : 'border-white/15 bg-white/5 hover:border-white/30' }}">
+                                                <input type="radio" wire:model.live="paymentOption" value="advance" class="sr-only">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-[10px] font-bold uppercase tracking-wider text-brass-light">Advance Lock Deposit</span>
+                                                    <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-alabaster">Partial</span>
+                                                </div>
+                                                <p class="mt-1 font-mono text-lg font-extrabold text-white">₹{{ number_format($advanceAmount, 2) }}</p>
+                                                <p class="mt-0.5 text-[11px] text-alabaster/75">Lock room now; remaining ₹{{ number_format($fullAmount - $advanceAmount, 2) }} due at check-in.</p>
+                                            </label>
+
+                                            <label class="cursor-pointer rounded-2xl border p-4 transition {{ $paymentOption === 'full' ? 'border-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400' : 'border-white/15 bg-white/5 hover:border-white/30' }}">
+                                                <input type="radio" wire:model.live="paymentOption" value="full" class="sr-only">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Full Stay Payment</span>
+                                                    <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">100% Paid</span>
+                                                </div>
+                                                <p class="mt-1 font-mono text-lg font-extrabold text-white">₹{{ number_format($fullAmount, 2) }}</p>
+                                                <p class="mt-0.5 text-[11px] text-alabaster/75">Settle full stay &amp; GST invoice now; zero balance at check-in.</p>
+                                            </label>
+                                        </div>
+                                    @endif
+
                                     <div class="mt-5 grid gap-4 sm:grid-cols-2 text-xs">
                                         <div>
                                             <label class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-brass-light">Select Payment Gateway</label>
@@ -514,7 +610,7 @@
                                                 wire:click="initiateIndianGatewayPayment"
                                                 data-magnetic
                                                 class="btn-aurora-gold bh-btn-shine rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-widest shadow-xl">
-                                            Proceed to BookingHai Checkout &rarr;
+                                            Pay ₹{{ number_format($selectedPayAmount, 2) }} via {{ strtoupper($selectedGatewayCode) }} &rarr;
                                         </button>
 
                                         <button type="button"
@@ -529,12 +625,49 @@
                                             <span class="font-mono text-sm font-bold text-brass-light">
                                                 Ref: {{ $activePaymentSession['transaction_ref'] }} · ₹{{ number_format((float) $activePaymentSession['amount'], 2) }}
                                             </span>
-                                            <span class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[10px] text-alabaster">
-                                                Order: {{ $activePaymentSession['gateway_order_id'] }}
-                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[10px] text-alabaster">
+                                                    Order: {{ $activePaymentSession['gateway_order_id'] }}
+                                                </span>
+                                                <button type="button" wire:click="cancelPaymentSession"
+                                                    class="rounded-lg border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-alabaster/75 transition hover:bg-white/10 hover:text-white">
+                                                    Change
+                                                </button>
+                                            </div>
                                         </div>
 
-                                        @if (!empty($activePaymentSession['upi_intent_uri']))
+                                        <template x-if="razorpayError">
+                                            <div class="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200" x-text="razorpayError"></div>
+                                        </template>
+
+                                        @if (!empty($activePaymentSession['checkout_sdk_options']['live_api_warning']))
+                                            <div class="rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-200">
+                                                <strong>Gateway Notice:</strong> {{ $activePaymentSession['checkout_sdk_options']['live_api_warning'] }}
+                                            </div>
+                                        @endif
+
+                                        @if (($activePaymentSession['gateway_code'] ?? '') === 'razorpay')
+                                            @if (!empty($activePaymentSession['checkout_sdk_options']['key_id']) && !empty($activePaymentSession['checkout_sdk_options']['order_id']))
+                                                <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-4">
+                                                    <div>
+                                                        <p class="font-bold text-emerald-200">Razorpay Checkout Ready</p>
+                                                        <p class="mt-0.5 text-[11px] text-alabaster/75">If the Razorpay payment window did not open automatically, click the button to launch it.</p>
+                                                    </div>
+                                                    <button type="button"
+                                                        @click="openRazorpayCheckout(@js($activePaymentSession))"
+                                                        class="btn-aurora-gold bh-btn-shine rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-wider shadow-lg">
+                                                        <span x-show="!razorpayOpening">Open Razorpay Checkout &rarr;</span>
+                                                        <span x-show="razorpayOpening" x-cloak>Opening Razorpay...</span>
+                                                    </button>
+                                                </div>
+                                            @else
+                                                <div class="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+                                                    Razorpay Key ID &amp; Key Secret are not configured in <strong>Admin &rarr; Indian Payment Gateways</strong>. Configure your Razorpay keys to launch the live/test Razorpay popup, or use the sandbox verification below.
+                                                </div>
+                                            @endif
+                                        @endif
+
+                                        @if (!empty($activePaymentSession['upi_intent_uri']) && ($activePaymentSession['gateway_code'] ?? '') !== 'razorpay')
                                             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5">
                                                 <span class="text-xs text-emerald-200">Tap to launch your UPI app directly:</span>
                                                 <a href="{{ $activePaymentSession['upi_intent_uri'] }}"
@@ -544,17 +677,19 @@
                                             </div>
                                         @endif
 
-                                        <div class="flex flex-col gap-2.5 sm:flex-row">
-                                            <input type="text"
-                                                   wire:model="utrInput"
-                                                   placeholder="12-digit UPI UTR / Bank Ref (Optional in Sandbox)"
-                                                   class="hcn-dark-field flex-1 px-4 py-2.5 font-mono text-xs">
-                                            <button type="button"
-                                                    wire:click="completeIndianGatewayPayment"
-                                                    class="bh-btn-shine rounded-xl bg-emerald-500 px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-midnight shadow-lg transition hover:bg-emerald-400">
-                                                Verify &amp; Confirm Payment ✓
-                                            </button>
-                                        </div>
+                                        @if (($activePaymentSession['gateway_code'] ?? '') !== 'razorpay' || empty($activePaymentSession['checkout_sdk_options']['order_id']))
+                                            <div class="flex flex-col gap-2.5 sm:flex-row">
+                                                <input type="text"
+                                                       wire:model="utrInput"
+                                                       placeholder="12-digit UPI UTR / Bank Ref (Optional in Sandbox)"
+                                                       class="hcn-dark-field flex-1 px-4 py-2.5 font-mono text-xs">
+                                                <button type="button"
+                                                        wire:click="completeIndianGatewayPayment"
+                                                        class="bh-btn-shine rounded-xl bg-emerald-500 px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-midnight shadow-lg transition hover:bg-emerald-400">
+                                                    Verify &amp; Confirm Payment ✓
+                                                </button>
+                                            </div>
+                                        @endif
                                     </div>
                                 @endif
                             </div>

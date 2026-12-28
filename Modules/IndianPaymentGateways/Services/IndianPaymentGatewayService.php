@@ -237,6 +237,11 @@ class IndianPaymentGatewayService
         $txRef = 'PG-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
 
         $creds = is_array($config->credentials_json) ? $config->credentials_json : [];
+        if ($config->gateway_code === 'razorpay') {
+            $creds['key_id'] = trim((string) ($creds['key_id'] ?? config('hospitality.payment.razorpay_key_id') ?? ''));
+            $creds['key_secret'] = trim((string) ($creds['key_secret'] ?? config('hospitality.payment.razorpay_key_secret') ?? ''));
+        }
+
         $vpa = trim((string) ($creds['merchant_vpa'] ?? 'hcnhospitality@icici')) ?: 'hcnhospitality@icici';
         $payee = trim((string) ($creds['payee_name'] ?? 'HCN Hospitality Kolkata')) ?: 'HCN Hospitality Kolkata';
         $upiUri = 'upi://pay?pa='.rawurlencode($vpa)
@@ -249,7 +254,11 @@ class IndianPaymentGatewayService
         $gatewayOrderId = 'ord_'.strtolower($config->gateway_code).'_'.Str::random(12);
         $providerMeta = ['driver' => $config->mode];
 
-        if ($config->mode === 'live' && $config->hasLiveCredentials()) {
+        $hasRazorpayKeys = $config->gateway_code === 'razorpay'
+            && ($creds['key_id'] ?? '') !== ''
+            && ($creds['key_secret'] ?? '') !== '';
+
+        if ($hasRazorpayKeys || ($config->mode === 'live' && $config->hasLiveCredentials())) {
             $liveOrder = $this->attemptLiveOrderCreation($config, $creds, $txRef, $amount, $booking);
             $gatewayOrderId = $liveOrder['gateway_order_id'] ?? $gatewayOrderId;
             $providerMeta = array_merge($providerMeta, $liveOrder);
@@ -278,6 +287,19 @@ class IndianPaymentGatewayService
             'gateway_response_json' => $providerMeta,
         ]);
 
+        $sdkOptions = array_merge($providerMeta, [
+            'key_id' => $providerMeta['key_id'] ?? ($config->gateway_code === 'razorpay' ? ($creds['key_id'] ?? '') : null),
+            'order_id' => str_starts_with($gatewayOrderId, 'order_') ? $gatewayOrderId : null,
+            'amount_paise' => (int) round($amount * 100),
+            'name' => $booking?->property?->name ?? 'BookingHai Hospitality',
+            'description' => 'Reservation '.($booking?->booking_number ?? $txRef),
+            'prefill' => [
+                'name' => (string) $tx->payer_name,
+                'email' => (string) $tx->payer_email,
+                'contact' => (string) $tx->payer_phone,
+            ],
+        ]);
+
         return [
             'transaction_ref' => $tx->transaction_ref,
             'gateway_code' => $tx->gateway_code,
@@ -289,7 +311,7 @@ class IndianPaymentGatewayService
             'gateway_order_id' => $tx->gateway_order_id,
             'upi_intent_uri' => $tx->upi_intent_uri,
             'verification_signature' => $signatureHash,
-            'checkout_sdk_options' => $providerMeta,
+            'checkout_sdk_options' => $sdkOptions,
         ];
     }
 
@@ -321,20 +343,20 @@ class IndianPaymentGatewayService
             $utr = trim((string) ($data['utr_or_bank_ref'] ?? '')) ?: ('UTR'.now()->format('ymdHis').random_int(10, 99));
 
             $verified = false;
-            if ($razorpaySig !== '' && $config) {
-                $keySecret = (string) (($config->credentials_json ?? [])['key_secret'] ?? '');
+            if ($razorpaySig !== '') {
+                $keySecret = trim((string) (($config?->credentials_json ?? [])['key_secret'] ?? config('hospitality.payment.razorpay_key_secret') ?? ''));
                 if ($keySecret !== '') {
                     $expectedRzp = hash_hmac('sha256', $tx->gateway_order_id.'|'.$gatewayPaymentId, $keySecret);
                     $verified = hash_equals($expectedRzp, $razorpaySig);
                 }
-            }
+            } else {
+                if ($providedSig !== '' && $tx->signature_hash) {
+                    $verified = hash_equals($tx->signature_hash, $providedSig);
+                }
 
-            if (! $verified && $providedSig !== '' && $tx->signature_hash) {
-                $verified = hash_equals($tx->signature_hash, $providedSig);
-            }
-
-            if (! $verified && $tx->gateway_code === 'upi_qr_direct' && strlen($utr) >= 8) {
-                $verified = true;
+                if (! $verified && $tx->gateway_code === 'upi_qr_direct' && strlen($utr) >= 8) {
+                    $verified = true;
+                }
             }
 
             if (! $verified) {
@@ -408,6 +430,11 @@ class IndianPaymentGatewayService
                         'live_api_called' => true,
                     ];
                 }
+
+                return [
+                    'key_id' => (string) $creds['key_id'],
+                    'live_api_warning' => (string) ($res->json('error.description') ?? ('Razorpay order creation failed (HTTP '.$res->status().')')),
+                ];
             } elseif ($config->gateway_code === 'cashfree') {
                 $res = Http::withHeaders([
                     'x-client-id' => (string) $creds['app_id'],

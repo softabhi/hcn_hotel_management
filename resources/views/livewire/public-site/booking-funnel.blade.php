@@ -912,14 +912,34 @@
                                             <p class="mt-2 text-xs leading-relaxed text-obsidian/75">
                                                 Immediately locks your concrete room or capsule pod in the
                                                 <strong>BookingHai</strong> database for 30 minutes and opens secure
-                                                deposit checkout with instant GST invoice generation.
+                                                checkout with instant GST invoice generation.
                                             </p>
+
+                                            @if ($quote)
+                                                <div class="mt-4 grid grid-cols-2 gap-2.5 text-left">
+                                                    <label
+                                                        class="cursor-pointer rounded-2xl border p-3 transition {{ $paymentOption === 'advance' ? 'border-emerald-600 bg-emerald-500/10 ring-1 ring-emerald-600' : 'border-sandstone bg-white hover:border-emerald-600/50' }}">
+                                                        <input type="radio" wire:model.live="paymentOption" value="advance" class="sr-only">
+                                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-obsidian/65">Advance Lock</span>
+                                                        <span class="mt-0.5 block font-mono text-sm font-extrabold text-emerald-deep">₹{{ number_format($quote['deposit_required'], 2) }}</span>
+                                                        <span class="mt-0.5 block text-[10px] text-obsidian/60">Balance at check-in</span>
+                                                    </label>
+
+                                                    <label
+                                                        class="cursor-pointer rounded-2xl border p-3 transition {{ $paymentOption === 'full' ? 'border-emerald-600 bg-emerald-500/10 ring-1 ring-emerald-600' : 'border-sandstone bg-white hover:border-emerald-600/50' }}">
+                                                        <input type="radio" wire:model.live="paymentOption" value="full" class="sr-only">
+                                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-obsidian/65">Full Payment (100%)</span>
+                                                        <span class="mt-0.5 block font-mono text-sm font-extrabold text-emerald-deep">₹{{ number_format($quote['total'], 2) }}</span>
+                                                        <span class="mt-0.5 block text-[10px] text-obsidian/60">Zero due at check-in</span>
+                                                    </label>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                     <div class="p-6 pt-4">
                                         <button type="button" wire:click="submitOnlineReservation"
                                             class="btn-aurora bh-btn-shine w-full rounded-full py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl">
-                                            Lock Inventory &amp; Pay &rarr;
+                                            {{ $paymentOption === 'full' ? 'Lock Room & Pay Full Amount →' : 'Lock Room & Pay Advance →' }}
                                         </button>
                                     </div>
                                 </div>

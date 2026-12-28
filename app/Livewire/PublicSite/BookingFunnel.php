@@ -78,6 +78,8 @@ class BookingFunnel extends Component
 
     public string $couponCode = '';
 
+    public string $paymentOption = 'advance';
+
     public string $idempotencyKey = '';
 
     public ?string $errorMessage = null;
@@ -214,7 +216,12 @@ class BookingFunnel extends Component
                 ],
             ]);
 
-            $this->redirectRoute('booking.confirmation', ['publicToken' => $booking->public_token], navigate: true);
+            $params = ['publicToken' => $booking->public_token];
+            if (! $isWhatsAppEnquiry) {
+                $params['pay'] = $this->paymentOption === 'full' ? 'full' : 'advance';
+            }
+
+            $this->redirectRoute('booking.confirmation', $params, navigate: true);
         } catch (Throwable $e) {
             $this->errorMessage = $e->getMessage();
         }
