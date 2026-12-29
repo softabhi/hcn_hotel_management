@@ -326,29 +326,32 @@ class BookingService
             return $booking;
         });
 
-        // Fault-isolated outbox notification
-        try {
-            $eventKey = match ($requestedStatus) {
-                BookingStatus::Enquiry => 'booking.enquiry_created',
-                BookingStatus::Confirmed => 'booking.confirmed',
-                default => 'booking.created',
-            };
+        // Fault-isolated outbox notification:
+        // Only send immediately for Enquiry or Confirmed bookings.
+        // Hold / PendingConfirmation bookings wait until payment is captured to send confirmation.
+        if (in_array($requestedStatus, [BookingStatus::Enquiry, BookingStatus::Confirmed], true)) {
+            try {
+                $eventKey = $requestedStatus === BookingStatus::Enquiry
+                    ? 'booking.enquiry_created'
+                    : 'booking.confirmed';
 
-            $this->notifications->dispatchEvent($eventKey, $property, [
-                'organization_id' => $property->organization_id,
-                'booking_number' => $booking->booking_number,
-                'guest_id' => $guest->id,
-                'guest_name' => $guest->full_name,
-                'guest_email' => $guest->email,
-                'guest_phone' => $guest->phone,
-                'property_name' => $property->name,
-                'room_type' => $roomType->name,
-                'check_in' => $booking->check_in_date->toDateString(),
-                'check_out' => $booking->check_out_date->toDateString(),
-                'total_amount' => number_format($booking->total_amount, 2),
-                'status_label' => $booking->status->label(),
-            ], Booking::class, $booking->id);
-        } catch (\Throwable) {
+                $this->notifications->dispatchEvent($eventKey, $property, [
+                    'organization_id' => $property->organization_id,
+                    'booking_number' => $booking->booking_number,
+                    'guest_id' => $guest->id,
+                    'guest_name' => $guest->full_name,
+                    'guest_email' => $guest->email,
+                    'guest_phone' => $guest->phone,
+                    'property_name' => $property->name,
+                    'room_type' => $roomType->name,
+                    'check_in' => $booking->check_in_date->toDateString(),
+                    'check_out' => $booking->check_out_date->toDateString(),
+                    'total_amount' => number_format($booking->total_amount, 2),
+                    'amount' => '₹'.number_format($booking->total_amount, 2),
+                    'status_label' => $booking->status->label(),
+                ], Booking::class, $booking->id);
+            } catch (\Throwable) {
+            }
         }
 
         return $booking->fresh(['items.room', 'items.bed', 'items.roomType', 'guest', 'property', 'folio']);
@@ -426,6 +429,7 @@ class BookingService
                     'check_in' => $booking->check_in_date->toDateString(),
                     'check_out' => $booking->check_out_date->toDateString(),
                     'total_amount' => number_format($booking->total_amount, 2),
+                    'amount' => '₹'.number_format($booking->total_amount, 2),
                     'status_label' => 'Confirmed',
                 ], Booking::class, $booking->id);
             } catch (\Throwable) {

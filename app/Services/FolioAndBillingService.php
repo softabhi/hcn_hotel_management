@@ -302,6 +302,8 @@ class FolioAndBillingService
 
         $folio = $this->ensureFolioForBooking($booking);
 
+        $wasAutoConfirmed = false;
+
         $payment = DB::transaction(function () use (
             $booking,
             $folio,
@@ -314,7 +316,8 @@ class FolioAndBillingService
             $gatewayProvider,
             $gatewayOrderId,
             $gatewayPaymentId,
-            $invoice
+            $invoice,
+            &$wasAutoConfirmed
         ): Payment {
             $openShiftId = $actor ? CashShift::query()
                 ->where('property_id', $booking->property_id)
@@ -372,6 +375,7 @@ class FolioAndBillingService
                     'confirmed_at' => now(),
                     'hold_expires_at' => null,
                 ]);
+                $wasAutoConfirmed = true;
             }
 
             if ($invoice) {
@@ -399,8 +403,9 @@ class FolioAndBillingService
 
         try {
             $booking->loadMissing('guest', 'property');
+            $eventKey = $wasAutoConfirmed ? 'booking.confirmed' : 'payment.received';
             $this->notifications->dispatchEvent(
-                'payment.received',
+                $eventKey,
                 $booking->property,
                 [
                     'organization_id' => $booking->organization_id,
@@ -411,13 +416,15 @@ class FolioAndBillingService
                     'guest_phone' => $booking->guest?->phone,
                     'property_name' => $booking->property?->name,
                     'amount_paid' => number_format($payment->amount, 2),
+                    'total_amount' => number_format((float) $booking->total_amount, 2),
+                    'amount' => '₹'.number_format($wasAutoConfirmed ? (float) $booking->total_amount : (float) $payment->amount, 2),
                     'receipt_number' => $payment->receipt?->receipt_number,
-                    'status_label' => 'Payment Captured',
+                    'status_label' => $wasAutoConfirmed ? 'Confirmed' : 'Payment Captured',
                     'check_in' => $booking->check_in_date->toDateString(),
                     'check_out' => $booking->check_out_date->toDateString(),
                 ],
-                Payment::class,
-                $payment->id
+                $wasAutoConfirmed ? Booking::class : Payment::class,
+                $wasAutoConfirmed ? $booking->id : $payment->id
             );
         } catch (\Throwable) {
             // Fault-isolated outbox

@@ -11,6 +11,21 @@
     </p>
 
     {{-- Summary Strip --}}
+    @php
+        $prop = $booking->property;
+        $addrLine1 = trim((string) ($prop?->address_line_1 ?? ''));
+        $addrParts = [];
+        if ($addrLine1 !== '') {
+            $addrParts[] = rtrim($addrLine1, ", \t");
+        }
+        foreach ([$prop?->area, $prop?->city, $prop?->state, $prop?->postal_code] as $part) {
+            $clean = trim((string) ($part ?? ''), ", \t");
+            if ($clean !== '' && ($addrLine1 === '' || stripos($addrLine1, $clean) === false)) {
+                $addrParts[] = $clean;
+            }
+        }
+        $hotelAddress = implode(', ', array_unique($addrParts));
+    @endphp
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0;border-radius:16px;background-color:#ECFDF5;border:1px solid #A7F3D0;">
         <tr>
             <td style="padding:16px 20px;">
@@ -23,6 +38,26 @@
                         <tr>
                             <td style="color:#065F46;">Receipt Number</td>
                             <td align="right" class="mono" style="font-weight:700;color:#064E3B;">{{ $payment->receipt->receipt_number }}</td>
+                        </tr>
+                    @endif
+                    @if($hotelAddress !== '')
+                        <tr>
+                            <td valign="top" style="color:#065F46;">Hotel Address</td>
+                            <td align="right" style="font-weight:600;color:#064E3B;">{{ $hotelAddress }}</td>
+                        </tr>
+                    @endif
+                    @if($prop?->contact_phone)
+                        <tr>
+                            <td style="color:#065F46;">Hotel Contact No</td>
+                            <td align="right" class="mono" style="font-weight:600;color:#064E3B;">{{ $prop->contact_phone }}</td>
+                        </tr>
+                    @endif
+                    @if($prop?->contact_email)
+                        <tr>
+                            <td style="color:#065F46;">Hotel Email</td>
+                            <td align="right" style="font-weight:600;color:#064E3B;">
+                                <a href="mailto:{{ $prop->contact_email }}" style="color:#064E3B;text-decoration:none;">{{ $prop->contact_email }}</a>
+                            </td>
                         </tr>
                     @endif
                     <tr>

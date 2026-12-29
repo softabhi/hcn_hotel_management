@@ -335,7 +335,7 @@ class SeoService
                 'legalName' => $org?->legal_name ?? 'HCN Guest House Private Limited',
                 'url' => url('/'),
                 'telephone' => $org?->primary_phone ?? '+91 33 4001 8900',
-                'email' => $org?->primary_email ?? 'concierge@hcnguesthouse.com',
+                'email' => $org?->primary_email ?? 'contact@bookinghai.com',
                 'priceRange' => $seoGlobal['price_range'] ?? '₹899 - ₹8,900',
                 'image' => url($ogImage),
                 'address' => [

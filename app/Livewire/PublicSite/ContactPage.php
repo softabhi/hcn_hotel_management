@@ -3,6 +3,7 @@
 namespace App\Livewire\PublicSite;
 
 use App\Mail\ConciergeEnquiryAckMail;
+use App\Mail\HospitalityNotificationMail;
 use App\Models\ContactEnquiry;
 use App\Models\Organization;
 use App\Models\Property;
@@ -39,7 +40,9 @@ class ContactPage extends Component
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ]);
 
-        $orgId = Organization::query()->value('id');
+        $org = Organization::query()->first();
+        $orgId = $org?->id;
+        $property = $this->propertyId ? Property::query()->find($this->propertyId) : null;
         $enquiry = ContactEnquiry::query()->create([
             'organization_id' => $orgId,
             'property_id' => $this->propertyId,
@@ -54,6 +57,28 @@ class ContactPage extends Component
         try {
             if ($enquiry->email) {
                 Mail::to($enquiry->email)->send(new ConciergeEnquiryAckMail($enquiry));
+            }
+
+            $adminEmail = trim((string) ($org?->primary_email ?: config('mail.from.address') ?: 'contact@bookinghai.com'));
+            if ($adminEmail !== '' && filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+                $body = "New Contact / Concierge Enquiry received:\n\n"
+                    ."Name: {$enquiry->name}\n"
+                    ."Phone: {$enquiry->phone}\n"
+                    ."Email: ".($enquiry->email ?: 'N/A')."\n"
+                    ."Property: ".($property?->name ?? 'General / All Properties')."\n"
+                    ."Subject: {$enquiry->subject}\n\n"
+                    ."Message:\n{$enquiry->message}";
+
+                Mail::to($adminEmail)->send(new HospitalityNotificationMail(
+                    mailSubject: "[BookingHai Enquiry] {$enquiry->subject} — {$enquiry->name}",
+                    messageBody: $body,
+                    eventKey: 'booking.enquiry_created',
+                    booking: null,
+                    property: $property,
+                    senderEmail: config('mail.from.address') ?: $adminEmail,
+                    senderName: config('mail.from.name') ?: 'BookingHai Concierge',
+                    replyToEmail: $enquiry->email ?: null,
+                ));
             }
         } catch (\Throwable) {
             // Fault-isolated email delivery

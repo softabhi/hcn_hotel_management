@@ -362,8 +362,9 @@ class NotificationCentreService
         // Email delivery (Ultra-Premium Luxury HTML Mailable)
         try {
             $mailer = config('mail.default', 'log');
-            $fromAddress = $property?->contact_email ?: config('mail.from.address');
+            $fromAddress = config('mail.from.address');
             $fromName = $property?->name ?: config('mail.from.name');
+            $replyToEmail = $property?->contact_email ?: null;
 
             Mail::to($recipient)->send(new HospitalityNotificationMail(
                 mailSubject: $subject,
@@ -373,6 +374,7 @@ class NotificationCentreService
                 property: $property,
                 senderEmail: $fromAddress ?: null,
                 senderName: $fromName ?: null,
+                replyToEmail: $replyToEmail,
             ));
 
             $isSandbox = in_array($mailer, ['log', 'array'], true);
@@ -452,6 +454,17 @@ class NotificationCentreService
 
     public function renderTemplate(string $template, array $payload): string
     {
+        if (! isset($payload['amount']) || $payload['amount'] === '') {
+            $fallbackAmount = $payload['amount_paid'] ?? $payload['total_amount'] ?? null;
+            if ($fallbackAmount !== null && $fallbackAmount !== '') {
+                $strAmount = (string) $fallbackAmount;
+                $payload['amount'] = str_starts_with($strAmount, '₹') ? $strAmount : '₹'.$strAmount;
+            }
+        }
+        if (! isset($payload['amout']) && isset($payload['amount'])) {
+            $payload['amout'] = $payload['amount'];
+        }
+
         $replacements = [];
         foreach ($payload as $key => $value) {
             if (is_scalar($value) || $value === null) {

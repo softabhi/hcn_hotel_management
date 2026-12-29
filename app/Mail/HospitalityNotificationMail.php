@@ -22,16 +22,24 @@ class HospitalityNotificationMail extends Mailable
         public readonly ?Property $property = null,
         public readonly ?string $senderEmail = null,
         public readonly ?string $senderName = null,
+        public readonly ?string $replyToEmail = null,
     ) {}
 
     public function envelope(): Envelope
     {
-        $from = $this->senderEmail
-            ? new Address($this->senderEmail, $this->senderName ?: ($this->property?->name ?? config('mail.from.name')))
+        $configuredFrom = config('mail.from.address');
+        $fromAddress = $configuredFrom ?: $this->senderEmail;
+        $from = $fromAddress
+            ? new Address($fromAddress, $this->senderName ?: ($this->property?->name ?? config('mail.from.name')))
             : null;
+
+        $replyTo = $this->replyToEmail && filter_var($this->replyToEmail, FILTER_VALIDATE_EMAIL)
+            ? [new Address($this->replyToEmail, $this->property?->name ?? config('mail.from.name'))]
+            : [];
 
         return new Envelope(
             from: $from,
+            replyTo: $replyTo,
             subject: $this->mailSubject,
         );
     }

@@ -191,3 +191,15 @@ Route::get('/storage-link', function () {
         'output' => trim(Artisan::output()),
     ]);
 })->name('system.storage-link');
+
+
+use Illuminate\Support\Facades\Mail;
+Route::get('/test-mail', function () {
+
+    Mail::raw('this is abhishek SMTP is working successfully!', function ($message) {
+        $message->to('kdhar499@gmail.com')
+                ->subject('Laravel SMTP Test');
+    });
+
+    return 'Helo abhishek - Email sent successfully!';
+});

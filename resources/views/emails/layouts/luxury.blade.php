@@ -127,7 +127,7 @@
                             <tr>
                                 <td class="stack-col" style="font-size:12px;color:#475569;">
                                     <strong style="color:#0F5E4E;">24x7 Kolkata Concierge Desk</strong><br>
-                                    Phone: {{ $conciergePhone }} &middot; Direct Email: {{ $organization?->primary_email ?? 'concierge@hcnguesthouse.com' }}
+                                    Phone: {{ $conciergePhone }} &middot; Direct Email: {{ $organization?->primary_email ?? 'contact@bookinghai.com' }}
                                 </td>
                                 <td class="stack-col" align="right" style="font-size:12px;color:#475569;vertical-align:middle;">
                                     <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:#ECFDF5;border:1px solid #A7F3D0;color:#0F5E4E;font-weight:700;font-size:11px;">

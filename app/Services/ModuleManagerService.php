@@ -212,7 +212,7 @@ class ModuleManagerService
                 'admin_route' => 'admin.bulk-email',
                 'admin_console_label' => 'Open Bulk Email Studio →',
                 'default_config' => [
-                    'default_reply_to' => 'concierge@hcnguesthouse.com',
+                    'default_reply_to' => 'contact@bookinghai.com',
                     'batch_limit_per_run' => 500,
                 ],
             ],

@@ -1,13 +1,28 @@
 @extends('emails.layouts.luxury')
 
 @section('content')
-    <p style="margin:0 0 14px 0;">{{ $greeting ?? 'Namaskar,' }}</p>
+    {{-- <p style="margin:0 0 14px 0;">{{ $greeting ?? 'Namaskar,' }}</p> --}}
 
     <div style="margin:0 0 18px 0;padding:16px 20px;border-radius:16px;background-color:#FAF7F2;border:1px solid #E2D7C3;color:#1E293B;font-size:14px;line-height:1.65;">
         {!! nl2br(e($messageBody)) !!}
     </div>
 
     @if($booking)
+        @php
+            $prop = $booking->property;
+            $addrLine1 = trim((string) ($prop?->address_line_1 ?? ''));
+            $addrParts = [];
+            if ($addrLine1 !== '') {
+                $addrParts[] = rtrim($addrLine1, ", \t");
+            }
+            foreach ([$prop?->area, $prop?->city, $prop?->state, $prop?->postal_code] as $part) {
+                $clean = trim((string) ($part ?? ''), ", \t");
+                if ($clean !== '' && ($addrLine1 === '' || stripos($addrLine1, $clean) === false)) {
+                    $addrParts[] = $clean;
+                }
+            }
+            $hotelAddress = implode(', ', array_unique($addrParts));
+        @endphp
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0;border-radius:16px;background-color:#FFFFFF;border:1px solid #E2D7C3;">
             <tr>
                 <td style="padding:18px 20px;">
@@ -24,9 +39,29 @@
                             <td align="right" style="font-weight:700;color:#0F5E4E;">{{ $booking->status?->label() ?? ucfirst((string) $booking->status) }}</td>
                         </tr>
                         <tr>
-                            <td style="color:#64748B;">Sanctuary Property</td>
-                            <td align="right" style="font-weight:600;color:#11161C;">{{ $booking->property?->name }}</td>
+                            <td style="color:#64748B;">Booked Hotel / Property</td>
+                            <td align="right" style="font-weight:600;color:#11161C;">{{ $prop?->name }}</td>
                         </tr>
+                        @if($hotelAddress !== '')
+                            <tr>
+                                <td valign="top" style="color:#64748B;">Hotel Address</td>
+                                <td align="right" style="font-weight:500;color:#334155;">{{ $hotelAddress }}</td>
+                            </tr>
+                        @endif
+                        @if($prop?->contact_phone)
+                            <tr>
+                                <td style="color:#64748B;">Hotel Contact No</td>
+                                <td align="right" class="mono" style="font-weight:600;color:#11161C;">{{ $prop->contact_phone }}</td>
+                            </tr>
+                        @endif
+                        @if($prop?->contact_email)
+                            <tr>
+                                <td style="color:#64748B;">Hotel Email</td>
+                                <td align="right" style="font-weight:600;color:#11161C;">
+                                    <a href="mailto:{{ $prop->contact_email }}" style="color:#11161C;text-decoration:none;">{{ $prop->contact_email }}</a>
+                                </td>
+                            </tr>
+                        @endif
                         <tr>
                             <td style="color:#64748B;">Accommodation</td>
                             <td align="right" style="font-weight:600;color:#11161C;">
