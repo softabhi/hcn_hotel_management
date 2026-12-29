@@ -518,14 +518,14 @@
                 min-height: 15.5rem;
             }
 
-            #hero_id{
-                max-height:1100px !important;
+            #hero_id {
+                max-height: 1100px !important;
                 min-height: 930px !important;
             }
         }
 
 
-          @media (max-width: 640px) {
+        @media (max-width: 640px) {
             .hcn-exp-card {
                 grid-template-columns: 220px minmax(0, 1fr);
             }
@@ -535,8 +535,8 @@
                 min-height: 15.5rem;
             }
 
-            #hero_id{
-                max-height:600px !important;
+            #hero_id {
+                max-height: 600px !important;
                 min-height: 400px !important;
             }
         }
@@ -571,6 +571,7 @@
         }
 
         @media (min-width: 768px) {
+
             .bh-mobile-bottom-nav,
             .bh-mobile-search-sheet,
             .bh-mobile-hero-search {
@@ -772,9 +773,10 @@
         destroy() {
             if (this.heroTimer) clearInterval(this.heroTimer);
         }
-       }"
-        class="aurora-hero-mesh relative z-30 flex min-h-0 items-center justify-center  text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id">
-  {{-- class="aurora-hero-mesh relative  flex min-h-0 items-center justify-center py-16 text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id"> --}}
+    }"
+        class="aurora-hero-mesh relative z-30 flex min-h-0 items-center justify-center  text-alabaster md:min-h-screen md:py-28 lg:pt-24"
+        style="" id="hero_id">
+        {{-- class="aurora-hero-mesh relative  flex min-h-0 items-center justify-center py-16 text-alabaster md:min-h-screen md:py-28 lg:pt-24" style="" id="hero_id"> --}}
 
 
         {{-- Ambient Background Layer --}}
@@ -793,9 +795,10 @@
             <div class="aurora-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-brass/25 blur-3xl"></div>
         </div>
 
-        <div class="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 sm:px-6 lg:px-8" style="top: 4.5rem">
+        <div class="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 sm:px-6 lg:px-8"
+            style="top: 4.5rem">
             <div class="grid w-full items-center justify-items-center gap-8 text-center lg:grid-cols-12 lg:gap-12">
-               <div class="w-full space-y-6 lg:col-span-7">
+                <div class="w-full space-y-6 lg:col-span-7">
                     {{-- BookingHai Signature Eyebrow Pill --}}
                     <div
                         class="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/25 bg-white/15 py-0.5 pr-2.5 pl-0.5 shadow-xl backdrop-blur-xl sm:gap-2.5 sm:py-1.5 sm:pr-4 sm:pl-1.5">
@@ -990,148 +993,150 @@
             {{-- BOOKINGHAI LIVE SEARCH AVAILABILITY BAR                         --}}
             {{-- =============================================================== --}}
 
-            
+
             <div class="hidden w-full md:block">
                 <form wire:submit="searchAvailability"
                     class="glass-card-dark hcn-conic-frame relative z-40 mt-10 grid w-full gap-3 rounded-3xl p-4 shadow-2xl sm:grid-cols-2 lg:grid-cols-6 lg:items-end lg:p-5">
 
-                 <div class="relative lg:col-span-2" x-data="{
-                    open: false,
-                    items: @js($searchablePropertyItems),
-                    get filteredItems() {
-                        const q = ($wire.searchKeyword || '').toLowerCase().trim();
-                        if (!q) return this.items;
-                        const matches = this.items.filter(i =>
-                            i.name.toLowerCase().includes(q) ||
-                            i.area.toLowerCase().includes(q) ||
-                            i.type.toLowerCase().includes(q)
-                        );
-                        return matches.length > 0 ? matches : this.items;
-                    },
-                    get hasExactMatch() {
-                        const q = ($wire.searchKeyword || '').toLowerCase().trim();
-                        if (!q) return true;
-                        return this.items.some(i =>
-                            i.name.toLowerCase().includes(q) ||
-                            i.area.toLowerCase().includes(q) ||
-                            i.type.toLowerCase().includes(q)
-                        );
-                    }
-                }" @click.outside="open = false">
-                    <label
-                        class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-brass-light">
-                        <img src="{{ $bhLogoIcon }}" alt=""
-                            style="width: 13px; height: 13px; object-fit: contain;"
-                            class="rounded-xs bg-white p-[1px]">
-                        <span>BookingHai Property / Search</span>
-                    </label>
-                    <div class="relative mt-1.5">
-                        <span class="hcn-search-icon-left">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </span>
-
-                        <input type="text" wire:model.live.debounce.250ms="searchKeyword" @focus="open = true"
-                            @input="open = true; if ($wire.searchProperty !== '') { $wire.set('searchProperty', ''); }"
-                            placeholder="All Kolkata Properties (or search...)"
-                            class="hcn-dark-field hcn-search-input">
-
-                        @if ($searchKeyword !== '' || $searchProperty !== '')
-                            <button type="button" wire:click="clearPropertySearch" @click="open = false"
-                                title="Clear search" class="hcn-search-action-right">
-                                ✕
-                            </button>
-                        @else
-                            <button type="button" @click="open = !open" aria-label="Toggle property dropdown"
-                                class="hcn-search-action-right">
-                                <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''"
-                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="relative lg:col-span-2" x-data="{
+                        open: false,
+                        items: @js($searchablePropertyItems),
+                        get filteredItems() {
+                            const q = ($wire.searchKeyword || '').toLowerCase().trim();
+                            if (!q) return this.items;
+                            const matches = this.items.filter(i =>
+                                i.name.toLowerCase().includes(q) ||
+                                i.area.toLowerCase().includes(q) ||
+                                i.type.toLowerCase().includes(q)
+                            );
+                            return matches.length > 0 ? matches : this.items;
+                        },
+                        get hasExactMatch() {
+                            const q = ($wire.searchKeyword || '').toLowerCase().trim();
+                            if (!q) return true;
+                            return this.items.some(i =>
+                                i.name.toLowerCase().includes(q) ||
+                                i.area.toLowerCase().includes(q) ||
+                                i.type.toLowerCase().includes(q)
+                            );
+                        }
+                    }" @click.outside="open = false">
+                        <label
+                            class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-brass-light">
+                            <img src="{{ $bhLogoIcon }}" alt=""
+                                style="width: 13px; height: 13px; object-fit: contain;"
+                                class="rounded-xs bg-white p-[1px]">
+                            <span>BookingHai Property / Search</span>
+                        </label>
+                        <div class="relative mt-1.5">
+                            <span class="hcn-search-icon-left">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 9l-7 7-7-7" />
+                                        d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
-                            </button>
-                        @endif
+                            </span>
 
-                        {{-- Solid Opaque Dark Dropdown Panel --}}
-                        <div x-show="open" x-transition x-cloak style="display: none;"
-                            class="hcn-search-dropdown hcn-inner-scroll">
+                            <input type="text" wire:model.live.debounce.250ms="searchKeyword" @focus="open = true"
+                                @input="open = true; if ($wire.searchProperty !== '') { $wire.set('searchProperty', ''); }"
+                                placeholder="All Kolkata Properties (or search...)"
+                                class="hcn-dark-field hcn-search-input">
 
-                            <button type="button" wire:click="selectPropertyOption('', '')" @click="open = false"
-                                class="hcn-search-item justify-between"
-                                style="{{ $searchProperty === '' ? 'background-color: rgba(16, 185, 129, 0.16);' : '' }}">
-                                <span class="flex items-center gap-2 text-xs font-bold text-white">
-                                    <span class="bh-mini-icon-disc">
-                                        <img src="{{ $bhLogoIcon }}" alt=""
-                                            class="h-full w-full object-contain">
+                            @if ($searchKeyword !== '' || $searchProperty !== '')
+                                <button type="button" wire:click="clearPropertySearch" @click="open = false"
+                                    title="Clear search" class="hcn-search-action-right">
+                                    ✕
+                                </button>
+                            @else
+                                <button type="button" @click="open = !open" aria-label="Toggle property dropdown"
+                                    class="hcn-search-action-right">
+                                    <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                            @endif
+
+                            {{-- Solid Opaque Dark Dropdown Panel --}}
+                            <div x-show="open" x-transition x-cloak style="display: none;"
+                                class="hcn-search-dropdown hcn-inner-scroll">
+
+                                <button type="button" wire:click="selectPropertyOption('', '')"
+                                    @click="open = false" class="hcn-search-item justify-between"
+                                    style="{{ $searchProperty === '' ? 'background-color: rgba(16, 185, 129, 0.16);' : '' }}">
+                                    <span class="flex items-center gap-2 text-xs font-bold text-white">
+                                        <span class="bh-mini-icon-disc">
+                                            <img src="{{ $bhLogoIcon }}" alt=""
+                                                class="h-full w-full object-contain">
+                                        </span>
+                                        <span>All BookingHai Properties</span>
                                     </span>
-                                    <span>All BookingHai Properties</span>
-                                </span>
-                                <span
-                                    class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                                    {{ count($searchablePropertyItems) }} Live
-                                </span>
-                            </button>
+                                    <span
+                                        class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                                        {{ count($searchablePropertyItems) }} Live
+                                    </span>
+                                </button>
 
-                            <template x-if="!hasExactMatch">
-                                <div
-                                    class="my-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-brass-light">
-                                    No exact title match — showing all existing BookingHai properties:
-                                </div>
-                            </template>
-
-                            <div class="mt-1 space-y-1">
-                                <template x-for="item in filteredItems" :key="item.slug">
-                                    <button type="button"
-                                        @click="$wire.selectPropertyOption(item.slug, item.name + ' (' + item.area + ')'); open = false"
-                                        class="hcn-search-item">
-                                        <img :src="item.image" alt=""
-                                            onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
-                                            class="hcn-search-thumb">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="truncate text-xs font-semibold text-white" x-text="item.name">
-                                            </div>
-                                            <div class="truncate text-[11px] text-alabaster/75"
-                                                x-text="item.area + ' · ' + item.type"></div>
-                                        </div>
-                                        <span class="text-[10px] font-bold text-aurora-emerald">Select &rarr;</span>
-                                    </button>
+                                <template x-if="!hasExactMatch">
+                                    <div
+                                        class="my-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-brass-light">
+                                        No exact title match — showing all existing BookingHai properties:
+                                    </div>
                                 </template>
+
+                                <div class="mt-1 space-y-1">
+                                    <template x-for="item in filteredItems" :key="item.slug">
+                                        <button type="button"
+                                            @click="$wire.selectPropertyOption(item.slug, item.name + ' (' + item.area + ')'); open = false"
+                                            class="hcn-search-item">
+                                            <img :src="item.image" alt=""
+                                                onerror="this.onerror=null;this.src='/images/hospitality/hero-sanctuary.svg';"
+                                                class="hcn-search-thumb">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="truncate text-xs font-semibold text-white"
+                                                    x-text="item.name">
+                                                </div>
+                                                <div class="truncate text-[11px] text-alabaster/75"
+                                                    x-text="item.area + ' · ' + item.type"></div>
+                                            </div>
+                                            <span class="text-[10px] font-bold text-aurora-emerald">Select
+                                                &rarr;</span>
+                                        </button>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Stay
-                        Type</label>
-                    <select wire:model.live="stayMode"
-                        class="hcn-dark-field hcn-clean-select mt-1.5 w-full px-3 py-2.5">
-                        <option value="all">Suites &amp; Pods</option>
-                        <option value="room">Private Suites</option>
-                        <option value="bed">Hostel Capsule Pods</option>
-                    </select>
-                </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Stay
+                            Type</label>
+                        <select wire:model.live="stayMode"
+                            class="hcn-dark-field hcn-clean-select mt-1.5 w-full px-3 py-2.5">
+                            <option value="all">Suites &amp; Pods</option>
+                            <option value="room">Private Suites</option>
+                            <option value="bed">Hostel Capsule Pods</option>
+                        </select>
+                    </div>
 
-                <div>
-                    <label
-                        class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-In</label>
-                    <input type="date" wire:model="checkIn" class="hcn-dark-field mt-1.5 w-full px-3 py-2">
-                </div>
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-In</label>
+                        <input type="date" wire:model="checkIn" class="hcn-dark-field mt-1.5 w-full px-3 py-2">
+                    </div>
 
-                <div>
-                    <label
-                        class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-Out</label>
-                    <input type="date" wire:model="checkOut" class="hcn-dark-field mt-1.5 w-full px-3 py-2">
-                </div>
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-Out</label>
+                        <input type="date" wire:model="checkOut" class="hcn-dark-field mt-1.5 w-full px-3 py-2">
+                    </div>
 
-                <div>
-                    <button type="submit" data-magnetic
-                        class="btn-aurora bh-btn-shine w-full rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg">
-                        Check Live Rooms &rarr;
-                    </button>
-                </div>
+                    <div>
+                        <button type="submit" data-magnetic
+                            class="btn-aurora bh-btn-shine w-full rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg">
+                            Check Live Rooms &rarr;
+                        </button>
+                    </div>
                 </form>
             </div>
 
@@ -1230,27 +1235,25 @@
 
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div x-data="{
-                paused: false,
-                timer: null,
-                init() {
-                    this.timer = setInterval(() => {
-                        if (this.paused || window.innerWidth >= 640) return;
-                        const el = this.$refs.kpiTrack;
-                        if (!el) return;
-                        const step = (el.firstElementChild?.offsetWidth || 260) + 16;
-                        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
-                            el.scrollTo({ left: 0, behavior: 'smooth' });
-                        } else {
-                            el.scrollBy({ left: step, behavior: 'smooth' });
-                        }
-                    }, 3000);
-                },
-                destroy() {
-                    if (this.timer) clearInterval(this.timer);
-                }
-            }"
-            x-ref="kpiTrack"
-            @touchstart.passive="paused = true"
+            paused: false,
+            timer: null,
+            init() {
+                this.timer = setInterval(() => {
+                    if (this.paused || window.innerWidth >= 640) return;
+                    const el = this.$refs.kpiTrack;
+                    if (!el) return;
+                    const step = (el.firstElementChild?.offsetWidth || 260) + 16;
+                    if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
+                        el.scrollTo({ left: 0, behavior: 'smooth' });
+                    } else {
+                        el.scrollBy({ left: step, behavior: 'smooth' });
+                    }
+                }, 3000);
+            },
+            destroy() {
+                if (this.timer) clearInterval(this.timer);
+            }
+        }" x-ref="kpiTrack" @touchstart.passive="paused = true"
             @touchend.passive="setTimeout(() => paused = false, 4000)"
             class="bh-kpi-track relative z-10 mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($cmsStats as $stIdx => $st)
@@ -1326,6 +1329,9 @@
             </div>
 
             <div class="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+
+                
+                 
                 @foreach ($properties as $prop)
                     @php
                         $propLogo = $prop->displayLogoUrl() ?: $bhLogoIcon;
@@ -1392,12 +1398,16 @@
                             </div>
                         @endif
 
+                        {{-- {{  dump($prop) }} --}}
+
+
                         <div class="relative z-10 flex flex-1 flex-col justify-between p-6">
                             <div>
                                 <p class="text-sm leading-relaxed text-charcoal/80">
                                     {{ $cleanTerm($prop->short_summary) }}</p>
                                 <div class="mt-4 flex flex-wrap gap-1.5">
                                     @foreach ($prop->amenities->take(4) as $am)
+                                       {{-- {{  dump($am) }} --}}
                                         <span
                                             class="rounded-full border border-sandstone bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-obsidian">
                                             {{ $am->name }}
@@ -1852,12 +1862,9 @@
                 srcset="https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=640&q=75 640w,
                         https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1280&q=80 1280w,
                         https://images.unsplash.com/photo-1496372412473-e8548ffd82bc?auto=format&fit=crop&w=1920&q=80 1920w"
-                sizes="100vw"
-                alt="Kolkata City Skyline"
-                loading="lazy"
+                sizes="100vw" alt="Kolkata City Skyline" loading="lazy"
                 onerror="this.onerror=null;this.src='/images/kolkata/victoria-memorial.jpg';"
-                class="h-full w-full object-cover"
-                style="object-position: center; opacity: 0.58;">
+                class="h-full w-full object-cover" style="object-position: center; opacity: 0.58;">
             <div class="absolute inset-0"
                 style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
             </div>
@@ -2602,16 +2609,13 @@
     {{-- ===================================================================== --}}
     <section class="hcn-section-spacing relative overflow-hidden">
         <div class="pointer-events-none absolute inset-0">
-          <img src="https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1920&q=80"
-     srcset="https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=640&q=75 640w,
+            <img src="https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1920&q=80"
+                srcset="https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=640&q=75 640w,
              https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1280&q=80 1280w,
              https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?auto=format&fit=crop&w=1920&q=80 1920w"
-     sizes="100vw"
-     alt="Kolkata Sunset Skyline and Riverfront"
-     loading="lazy"
-     onerror="this.onerror=null;this.src='/images/kolkata/kolkata-skyline.jpg';"
-     class="h-full w-full object-cover"
-     style="object-position: center; opacity: 0.58;">
+                sizes="100vw" alt="Kolkata Sunset Skyline and Riverfront" loading="lazy"
+                onerror="this.onerror=null;this.src='/images/kolkata/kolkata-skyline.jpg';"
+                class="h-full w-full object-cover" style="object-position: center; opacity: 0.58;">
             {{-- <div class="absolute inset-0"
                 style="background: linear-gradient(180deg, rgba(250, 247, 242, 0.85) 0%, rgba(250, 247, 242, 0.35) 50%, rgba(250, 247, 242, 0.85) 100%);">
             </div> --}}
@@ -2751,8 +2755,7 @@
     {{-- ===================================================================== --}}
     {{-- MOBILE-ONLY SEARCH BOTTOM SHEET (OPENED FROM BOTTOM BAR SEARCH)       --}}
     {{-- ===================================================================== --}}
-    <div x-show="mobileSearchOpen" x-transition.opacity x-cloak style="display: none;"
-        class="bh-mobile-search-sheet"
+    <div x-show="mobileSearchOpen" x-transition.opacity x-cloak style="display: none;" class="bh-mobile-search-sheet"
         @click.self="mobileSearchOpen = false">
         <div class="bh-mobile-search-panel" @click.stop>
             <div class="mb-4 flex items-center justify-between">
@@ -2878,8 +2881,10 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Stay Type</label>
-                    <select wire:model.live="stayMode" class="hcn-dark-field hcn-clean-select mt-1 w-full px-3 py-2.5">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Stay
+                        Type</label>
+                    <select wire:model.live="stayMode"
+                        class="hcn-dark-field hcn-clean-select mt-1 w-full px-3 py-2.5">
                         <option value="all">Suites &amp; Pods</option>
                         <option value="room">Private Suites</option>
                         <option value="bed">Hostel Capsule Pods</option>
@@ -2888,11 +2893,13 @@
 
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-In</label>
+                        <label
+                            class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-In</label>
                         <input type="date" wire:model="checkIn" class="hcn-dark-field mt-1 w-full px-3 py-2">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-Out</label>
+                        <label
+                            class="block text-[10px] font-bold uppercase tracking-widest text-brass-light">Check-Out</label>
                         <input type="date" wire:model="checkOut" class="hcn-dark-field mt-1 w-full px-3 py-2">
                     </div>
                 </div>
@@ -2912,8 +2919,8 @@
         <div class="bh-mobile-nav-grid">
             {{-- 1. HOME --}}
             <a href="{{ route('home') }}" wire:navigate class="bh-mobile-nav-item is-active">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 10.5L12 3l9 7.5" />
                     <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
                 </svg>
@@ -2922,8 +2929,8 @@
 
             {{-- 2. SEARCH --}}
             <button type="button" @click="mobileSearchOpen = true" class="bh-mobile-nav-item">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />
                     <path d="M21 21l-4.35-4.35" />
                 </svg>
@@ -2931,7 +2938,8 @@
             </button>
 
             {{-- 3. CENTER LOGO --}}
-            <a href="{{ route('book') }}" wire:navigate class="bh-mobile-nav-center" aria-label="BookingHai Direct Book">
+            <a href="{{ route('book') }}" wire:navigate class="bh-mobile-nav-center"
+                aria-label="BookingHai Direct Book">
                 <span class="bh-mobile-nav-orb">
                     <span class="bh-mobile-nav-orb-inner">
                         <img src="{{ $bhLogoIcon }}" alt="BookingHai" class="h-full w-full object-contain">
@@ -2942,8 +2950,8 @@
 
             {{-- 4. PROPERTY --}}
             <a href="{{ route('properties.index') }}" wire:navigate class="bh-mobile-nav-item">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 21V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14" />
                     <path d="M15 11h3a2 2 0 0 1 2 2v8" />
                     <path d="M2 21h20" />
@@ -2954,8 +2962,8 @@
 
             {{-- 5. CONTACT --}}
             <a href="{{ route('contact') }}" wire:navigate class="bh-mobile-nav-item">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" />
                 </svg>
                 <span>Contact</span>
